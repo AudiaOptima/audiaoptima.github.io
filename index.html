@@ -383,6 +383,68 @@ header nav a:hover {
   }
 }
 
+/* Premium centred brand header */
+
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 35px 24px 30px;
+  max-width: 1200px;
+  border-bottom: 1px solid #303740;
+}
+
+header .brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+header .brand img {
+  width: 300px;
+  max-width: 80%;
+  height: auto;
+  max-height: none;
+  display: block;
+}
+
+header nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+header nav a {
+  min-width: 110px;
+  text-align: center;
+  padding: 12px 20px;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 28px 16px 24px;
+    gap: 22px;
+  }
+
+  header .brand img {
+    width: 240px;
+  }
+
+  header nav {
+    gap: 8px;
+  }
+
+  header nav a {
+    min-width: 80px;
+    padding: 10px 12px;
+  }
+}
+
 </style>
 </head>
 
