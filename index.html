@@ -484,6 +484,17 @@ header::after {
   pointer-events: none;
 }
 
+footer .ao-landscapes {
+  z-index: -1;
+}
+
+footer .ao-landscapes::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(11,13,16,0.55);
+  z-index: 1;
+}
 .ao-landscapes span {
   position: absolute;
   inset: 0;
@@ -961,7 +972,14 @@ header .brand img {
 
 </main>
 
-<footer>
+<footer style="position:relative; isolation:isolate; overflow:hidden;">
+  <div class="ao-landscapes" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
 
   <img class="footer-logo"
        src="./AO_Icon_white%20(1).png"
@@ -971,7 +989,7 @@ header .brand img {
     &copy; 2026 AUDIA OPTIMA (PTY) LTD.<br>
     SOUTH AFRICA · WORLDWIDE<br>
 <a href="mailto:audiaoptima@icloud.com"
-   style="display:inline-block; margin-top:12px; color:#ddd; text-decoration:none; letter-spacing:1px;">
+   style="color:inherit; font:inherit; letter-spacing:inherit; text-decoration:none;">
   audiaoptima@icloud.com
 </a>
   </div>
