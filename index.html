@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Audia Optima. Independent music production from South Africa for a global audience.">
+<title>Audia Optima | Music Without Boundaries</title>
+<style>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #101113;
+  color: #f5f5f5;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+header {
+  max-width: 1100px;
+  margin: auto;
+  padding: 30px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.brand {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 5px;
+}
+nav {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+nav a {
+  color: #aaa;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+nav a:hover { color: white; }
+.hero {
+  text-align: center;
+  padding: 110px 24px;
+  background: radial-gradient(ellipse at center,
+    #263039 0%, #101113 70%);
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: #aaa;
+}
+h1 {
+  font-size: clamp(38px, 7vw, 80px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+  margin: 24px 0;
+}
+.hero p {
+  color: #b7b7b7;
+  max-width: 600px;
+  margin: 20px auto 35px;
+}
+.button {
+  display: inline-block;
+  padding: 12px 25px;
+  border: 1px solid #777;
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 2px;
+  transition: .2s;
+}
+.button:hover {
+  background: white;
+  color: black;
+}
+section {
+  max-width: 1100px;
+  margin: auto;
+  padding: 65px 24px;
+}
+.section-title {
+  font-size: 13px;
+  letter-spacing: 5px;
+  color: #aaa;
+  margin-bottom: 30px;
+}
+.releases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 24px;
+}
+.release {
+  background: #191b1e;
+  border: 1px solid #303236;
+  overflow: hidden;
+}
+.release img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+.release-content { padding: 28px; }
+.release h2 {
+  margin: 8px 0;
+  font-size: 27px;
+}
+.release p {
+  color: #aaa;
+  font-size: 14px;
+}
+.category {
+  color: #b4b4b4;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+.soundcloud {
+  width: 100%;
+  height: 166px;
+  border: 0;
+  display: block;
+}
+.about {
+  text-align: center;
+  border-top: 1px solid #292b2e;
+}
+.about p {
+  color: #aaa;
+  max-width: 700px;
+  margin: auto;
+}
+.genres {
+  margin-top: 25px;
+  color: #ddd;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+footer {
+  text-align: center;
+  padding: 50px 20px;
+  border-top: 1px solid #292b2e;
+  color: #777;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 5px;
+}
+@media (max-width: 650px) {
+  header { justify-content: center; }
+  .hero { padding: 80px 20px; }
+  .releases { grid-template-columns: 1fr; }
+  section { padding: 45px 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">AUDIA OPTIMA</div>
+  <nav>
+    <a href="#music">MUSIC</a>
+    <a href="#about">ABOUT</a>
+    <a href="#connect">CONNECT</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="eyebrow">INDEPENDENT MUSIC · GLOBAL SOUND</div>
+    <h1>Music without<br>boundaries.</h1>
+    <p>Explore a world of sound. Independent music
+    production from South Africa, created for a
+    global audience.</p>
+    <a class="button" href="#music">EXPLORE THE MUSIC</a>
+  </div>
+
+  <section id="music">
+    <div class="section-title">FEATURED RELEASES</div>
+
+    <div class="releases">
+      <article class="release">
+        <a href="https://www.youtube.com/watch?v=tTR-CbgktZw">
+          <img src="https://i.ytimg.com/vi/tTR-CbgktZw/hqdefault.jpg"
+          alt="NEON SUNSET cover artwork">
+        </a>
+        <div class="release-content">
+          <div class="category">ONE-HOUR COLLECTION</div>
+          <h2>NEON SUNSET</h2>
+          <p>A journey through soulful lo-fi,
+          laid-back rhythms and atmospheric soundscapes.</p>
+          <a class="button"
+          href="https://www.youtube.com/watch?v=tTR-CbgktZw">
+          WATCH ON YOUTUBE</a>
+        </div>
+      </article>
+
+      <article class="release">
+        <iframe class="soundcloud"
+          title="Wilderness Within music player"
+          loading="lazy"
+          allow="autoplay"
+          src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Faudia-optima%2Fwilderness-within&amp;color=%23252525&amp;auto_play=false">
+        </iframe>
+        <div class="release-content">
+          <div class="category">INDIVIDUAL RELEASE</div>
+          <h2>Wilderness Within</h2>
+          <p>A soulful escape into organic textures,
+          mellow grooves and atmospheric lo-fi.</p>
+          <a class="button"
+          href="https://soundcloud.com/audia-optima/wilderness-within">
+          LISTEN &amp; EXPLORE LICENSING</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="section-title">THE SOUND OF AUDIA OPTIMA</div>
+    <p>Independent music production exploring genres,
+    cultures and creative possibilities. A growing
+    catalogue of music for listeners and creators
+    around the world.</p>
+    <div class="genres">
+      LO-FI · NEO-SOUL · HOUSE · AMAPIANO ·
+      AFRO HOUSE · CHILLOUT · ELECTRONIC
+    </div>
+  </section>
+
+  <section id="connect">
+    <div class="section-title" style="text-align:center">
+      CONNECT WITH US
+    </div>
+    <div class="socials">
+      <a class="button" href="https://www.youtube.com/@audiaoptima">YOUTUBE</a>
+      <a class="button" href="https://soundcloud.com/audia-optima">SOUNDCLOUD</a>
+      <a class="button" href="https://www.instagram.com/audiaoptima/">INSTAGRAM</a>
+      <a class="button" href="https://www.facebook.com/audiaoptima">FACEBOOK</a>
+      <a class="button" href="https://whatsapp.com/channel/0029VbEEDYk1SWsvVpEYRQ2Q">WHATSAPP</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2026 AUDIA OPTIMA (PTY) LTD<br>
+  SOUTH AFRICA · WORLDWIDE
+</footer>
+
+</body>
+</html>
