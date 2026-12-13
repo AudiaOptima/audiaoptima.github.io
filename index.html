@@ -588,6 +588,66 @@ header .brand img {
   }
 }
 
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.ao-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  padding: 12px 0;
+  background: rgba(255,255,255,0.025);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  color: #aab4c0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.ao-ticker-top {
+  top: 0;
+}
+
+.ao-ticker-bottom {
+  bottom: 0;
+}
+
+.ao-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ao-ticker-scroll 40s linear infinite;
+}
+
+.ao-ticker-track span {
+  flex-shrink: 0;
+  padding-right: 30px;
+}
+
+.ao-ticker-bottom .ao-ticker-track {
+  animation-direction: reverse;
+  animation-duration: 45s;
+}
+
+@keyframes ao-ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ao-ticker:hover .ao-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ao-ticker-track {
+    animation: none;
+  }
+}
 </style>
 </head>
 
@@ -616,22 +676,38 @@ header .brand img {
 <main>
 
   <div class="hero">
-    <div class="eyebrow">
-      INDEPENDENT MUSIC · GLOBAL SOUND
+
+  <div class="ao-ticker ao-ticker-top">
+    <div class="ao-ticker-track">
+      <span>LO-FI • NEO-SOUL • HOUSE • AMAPIANO • AFRO HOUSE • CHILLOUT • ELECTRONIC • R&B • INSTRUMENTAL •</span>
+      <span aria-hidden="true">LO-FI • NEO-SOUL • HOUSE • AMAPIANO • AFRO HOUSE • CHILLOUT • ELECTRONIC • R&B • INSTRUMENTAL •</span>
     </div>
-
-    <h1>Music without<br>boundaries.</h1>
-
-    <p>
-      Explore a world of sound. Independent music
-      production from South Africa, created for a
-      global audience.
-    </p>
-
-    <a class="button" href="#music">
-      EXPLORE THE MUSIC
-    </a>
   </div>
+
+  <div class="eyebrow">
+    INDEPENDENT MUSIC · GLOBAL SOUND
+  </div>
+
+  <h1>Music without<br>boundaries.</h1>
+
+  <p>
+    Explore a world of sound. Independent music
+    production from South Africa, created for a
+    global audience.
+  </p>
+
+  <a class="button" href="#music">
+    EXPLORE THE MUSIC
+  </a>
+
+  <div class="ao-ticker ao-ticker-bottom">
+    <div class="ao-ticker-track">
+      <span>ORIGINAL MUSIC • INDEPENDENT RELEASES • MUSIC LICENSING • CREATIVE SOUND • DIGITAL STREAMING • SOUTH AFRICA · WORLDWIDE •</span>
+      <span aria-hidden="true">ORIGINAL MUSIC • INDEPENDENT RELEASES • MUSIC LICENSING • CREATIVE SOUND • DIGITAL STREAMING • SOUTH AFRICA · WORLDWIDE •</span>
+    </div>
+  </div>
+
+</div>
 
   <section id="music">
 
