@@ -229,6 +229,71 @@ a:focus-visible {
   .release-content { padding: 22px; }
   .eyebrow { letter-spacing: 3px; }
 }
+/* AUDIA OPTIMA — BRAND REFINEMENT */
+
+header {
+  padding: 28px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.09);
+}
+
+header .brand img {
+  width: 210px;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  display: block;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%,
+    #24323d 0%, #171e25 40%, #101113 80%);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./AO_Icon_white%20(1).png")
+    center / 340px auto no-repeat;
+  opacity: 0.035;
+  z-index: -1;
+  pointer-events: none;
+}
+
+footer {
+  background: linear-gradient(
+    180deg, #151a20, #0b0d10);
+  padding: 65px 24px 45px;
+  border-top: 1px solid #303740;
+}
+
+footer .footer-logo {
+  width: 85px;
+  height: auto;
+  max-height: none;
+  margin: 0 auto 24px;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  header {
+    justify-content: center;
+    gap: 24px;
+  }
+
+  header .brand img {
+    width: 180px;
+  }
+
+  .hero::before {
+    background-size: 260px auto;
+  }
+}
+
 </style>
 </head>
 
@@ -413,7 +478,7 @@ a:focus-visible {
        alt="Audia Optima">
 
   <div>
-    &copy; 2026 AUDIA OPTIMA (PTY) LTD<br>
+    &copy; 2026 AUDIA OPTIMA (PTY) LTD.<br>
     SOUTH AFRICA · WORLDWIDE
   </div>
 
