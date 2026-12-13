@@ -684,21 +684,81 @@ header .brand img {
     </div>
   </div>
 
-  <div class="eyebrow">
-    INDEPENDENT MUSIC · GLOBAL SOUND
-  </div>
+  <div class="eyebrow" id="ao-banner-label">
+  INDEPENDENT MUSIC · GLOBAL SOUND
+</div>
 
-  <h1>Music without<br>boundaries.</h1>
+<h1 id="ao-banner-title">Music without<br>boundaries.</h1>
 
-  <p>
-    Explore a world of sound. Independent music
-    production from South Africa, created for a
-    global audience.
-  </p>
+<p id="ao-banner-description">
+  Explore a world of sound. Independent music
+  production from South Africa, created for a
+  global audience.
+</p>
 
-  <a class="button" href="#music">
-    EXPLORE THE MUSIC
-  </a>
+<a class="button" href="#music">
+  EXPLORE THE MUSIC
+</a>
+
+<script>
+(() => {
+  const banners = [
+    [
+      "INDEPENDENT MUSIC · GLOBAL SOUND",
+      "Music without<br>boundaries.",
+      "Explore a world of sound. Independent music production from South Africa, created for a global audience."
+    ],
+    [
+      "ORIGINAL MUSIC · CREATIVE FREEDOM",
+      "Sound beyond<br>the ordinary.",
+      "Discover distinctive rhythms, rich textures and music that moves beyond convention."
+    ],
+    [
+      "DIVERSE GENRES · ONE VISION",
+      "Different rhythms.<br>One world.",
+      "From soulful lo-fi to deep house and African-inspired grooves. Explore without limits."
+    ],
+    [
+      "MUSIC FOR LISTENERS · MUSIC FOR CREATORS",
+      "Sound meets<br>imagination.",
+      "Discover music for everyday listening, creative projects and commercial licensing."
+    ],
+    [
+      "SOUTH AFRICA · WORLDWIDE",
+      "Made to move.<br>Made to inspire.",
+      "Independent sounds, fresh perspectives and an ever-growing world of musical discovery."
+    ]
+  ];
+
+  const elements = [
+    document.getElementById("ao-banner-label"),
+    document.getElementById("ao-banner-title"),
+    document.getElementById("ao-banner-description")
+  ];
+
+  let current = 0;
+
+  elements.forEach(el => {
+    el.style.transition = "opacity 0.6s ease";
+  });
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  setInterval(() => {
+    elements.forEach(el => el.style.opacity = "0");
+
+    setTimeout(() => {
+      current = (current + 1) % banners.length;
+
+      elements[0].textContent = banners[current][0];
+      elements[1].innerHTML = banners[current][1];
+      elements[2].textContent = banners[current][2];
+
+      elements.forEach(el => el.style.opacity = "1");
+    }, 600);
+  }, 6000);
+})();
+</script>
 
   <div class="ao-ticker ao-ticker-bottom">
     <div class="ao-ticker-track">
