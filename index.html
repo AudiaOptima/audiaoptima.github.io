@@ -806,80 +806,30 @@ header .brand img {
     '(prefers-reduced-motion: reduce)'
   ).matches) return;
 
-  const files = [
-    'download.mp4',
-    'download%20(1).mp4',
-    'download%20(2).mp4',
-    'download%20(3).mp4',
-    'download%20(4).mp4'
-  ];
+  const video = document.createElement('video');
 
-  let index = 0;
-  let current = null;
-  let switching = false;
+  video.src = './ao-header-cinematic.mp4';
+  video.autoplay = true;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = 'auto';
 
-  async function playNext() {
-    if (switching) return;
-    switching = true;
+  video.setAttribute('aria-hidden', 'true');
 
-    const video = document.createElement('video');
+  container.appendChild(video);
 
-    video.src = './' + files[index];
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.preload = 'auto';
-    video.setAttribute('aria-hidden', 'true');
+  video.addEventListener('playing', () => {
+    container.classList.add('video-ready');
+    video.classList.add('active');
+  });
 
-    container.appendChild(video);
-
-    try {
-      await video.play();
-
-      const previous = current;
-      current = video;
-
-      container.classList.add('video-ready');
-
-      video.getBoundingClientRect();
-      video.classList.add('active');
-
-      if (previous) {
-        setTimeout(() => {
-          previous.pause();
-          previous.remove();
-        }, 1100);
-      }
-
-      index = (index + 1) % files.length;
-      switching = false;
-
-      video.addEventListener('timeupdate', () => {
-        if (
-          video === current &&
-          Number.isFinite(video.duration) &&
-          video.duration - video.currentTime <= 1
-        ) {
-          playNext();
-        }
-      });
-
-      video.addEventListener('ended', () => {
-        if (video === current) playNext();
-      });
-
-    } catch (error) {
-      video.remove();
-      if (current) current.remove();
-      current = null;
-      container.classList.remove('video-ready');
-      switching = false;
-    }
-  }
-
-  playNext();
+  video.play().catch(() => {
+    video.remove();
+    container.classList.remove('video-ready');
+  });
 })();
 </script>
-
 </body>
 </html>
