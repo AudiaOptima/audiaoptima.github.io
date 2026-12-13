@@ -554,6 +554,40 @@ header .brand img {
   }
 }
 
+/* Audia Optima cinematic video background */
+
+.ao-landscapes video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.ao-landscapes video.active {
+  opacity: 1;
+}
+
+.ao-landscapes.video-ready span {
+  animation: none;
+  opacity: 0;
+}
+
+.ao-landscapes.video-ready span:first-child {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ao-landscapes video {
+    display: none;
+  }
+}
+
 </style>
 </head>
 
@@ -763,6 +797,89 @@ header .brand img {
   </div>
 
 </footer>
+
+<script>
+(() => {
+  const container = document.querySelector('.ao-landscapes');
+
+  if (!container || window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches) return;
+
+  const files = [
+    'download.mp4',
+    'download%20(1).mp4',
+    'download%20(2).mp4',
+    'download%20(3).mp4',
+    'download%20(4).mp4'
+  ];
+
+  let index = 0;
+  let current = null;
+  let switching = false;
+
+  async function playNext() {
+    if (switching) return;
+    switching = true;
+
+    const video = document.createElement('video');
+
+    video.src = './' + files[index];
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.setAttribute('aria-hidden', 'true');
+
+    container.appendChild(video);
+
+    try {
+      await video.play();
+
+      const previous = current;
+      current = video;
+
+      container.classList.add('video-ready');
+
+      video.getBoundingClientRect();
+      video.classList.add('active');
+
+      if (previous) {
+        setTimeout(() => {
+          previous.pause();
+          previous.remove();
+        }, 1100);
+      }
+
+      index = (index + 1) % files.length;
+      switching = false;
+
+      video.addEventListener('timeupdate', () => {
+        if (
+          video === current &&
+          Number.isFinite(video.duration) &&
+          video.duration - video.currentTime <= 1
+        ) {
+          playNext();
+        }
+      });
+
+      video.addEventListener('ended', () => {
+        if (video === current) playNext();
+      });
+
+    } catch (error) {
+      video.remove();
+      if (current) current.remove();
+      current = null;
+      container.classList.remove('video-ready');
+      switching = false;
+    }
+  }
+
+  playNext();
+})();
+</script>
 
 </body>
 </html>
