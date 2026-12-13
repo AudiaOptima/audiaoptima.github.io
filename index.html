@@ -445,12 +445,128 @@ header nav a {
   }
 }
 
+/* Audia Optima cinematic header */
+
+header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101113;
+}
+
+header .brand,
+header nav {
+  position: relative;
+  z-index: 3;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.40);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ao-landscapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ao-landscapes span {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  animation: aoLandscape 50s linear infinite;
+}
+
+.ao-landscapes span:nth-child(1) {
+  background-image: url("./ao-header-01.webp");
+  animation-delay: -2s;
+}
+
+.ao-landscapes span:nth-child(2) {
+  background-image: url("./ao-header-02.webp");
+  animation-delay: 8s;
+}
+
+.ao-landscapes span:nth-child(3) {
+  background-image: url("./ao-header-03.webp");
+  animation-delay: 18s;
+}
+
+.ao-landscapes span:nth-child(4) {
+  background-image: url("./ao-header-04.webp");
+  animation-delay: 28s;
+}
+
+.ao-landscapes span:nth-child(5) {
+  background-image: url("./ao-header-05.webp");
+  animation-delay: 38s;
+}
+
+@keyframes aoLandscape {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  4% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+header nav a {
+  background: rgba(10, 12, 16, 0.55);
+  backdrop-filter: blur(5px);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+header .brand img {
+  filter: drop-shadow(0 3px 12px rgba(0,0,0,0.45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ao-landscapes span {
+    animation: none;
+    opacity: 0;
+  }
+
+  .ao-landscapes span:first-child {
+    opacity: 1;
+  }
+}
+
 </style>
 </head>
 
 <body>
 
 <header>
+  <div class="ao-landscapes" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
   <a class="brand" href="./">
     <img src="./AO_Final%20Logo_White%20(1).png"
          alt="Audia Optima">
