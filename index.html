@@ -1073,14 +1073,15 @@ header.signature-header .brand img {width:clamp(300px,32vw,550px);margin:0 auto;
   .ao-opening > .hero p {font-size:14px;min-height:4.95em;margin:10px auto 0;}
 }
 /* The closing panel shares the opening's sound field and faded monochrome ticker. */
-#music {padding-top:clamp(23px,3vw,36px);padding-bottom:12px;}
+#music {--release-gap:20px;padding-top:clamp(23px,3vw,36px);padding-bottom:12px;}
 /* Stable release panels use the same complete border as Albums. */
 #music .release {
   position:relative;isolation:isolate;
   background:#191b1e;border:1px solid #303236;border-radius:6px;
 }
 #music .release:hover {border-color:#50555e;}
-@media(max-width:650px){#music .releases{gap:12px;}}
+#music .releases {gap:var(--release-gap);}
+@media(max-width:650px){#music {--release-gap:12px;}}
 .release-heading {display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:30px;flex-wrap:wrap;}
 .release-heading .section-title {margin:0;display:flex;align-items:center;gap:12px;}
 .release-heading .genre-arrow {position:relative;display:inline-block;width:17px;height:1px;background:#aab1b8;flex:none;}
@@ -1185,7 +1186,7 @@ footer.ao-closing {
 #music .track-release > .track-content {flex:1 0 auto;}
 /* Albums have their own horizontal layout and no placeholder controls. */
 #music .album-release {
-  margin-top:8px; padding-bottom:0; align-self:auto;
+  margin-top:var(--release-gap); padding-bottom:0; align-self:auto;
   background:#191b1e;border:1px solid #303236;border-radius:6px;
 }
 #music .album-release:hover {border-color:#50555e;}
