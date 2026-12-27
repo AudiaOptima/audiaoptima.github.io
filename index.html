@@ -115,7 +115,7 @@ section {
 .releases {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: 28px;
+  gap: 20px;
 }
 
 .release {
@@ -149,7 +149,7 @@ section {
 }
 
 .release-content {
-  padding: 28px;
+  padding: 14px 20px 16px;
 }
 
 .release h2 {
@@ -232,7 +232,7 @@ a:focus-visible {
   .hero { padding: 80px 20px; }
   .releases { grid-template-columns: 1fr; }
   section { padding: 45px 20px; }
-  .release-content { padding: 22px; }
+  .release-content { padding: 14px 16px 16px; }
   .eyebrow { letter-spacing: 3px; }
 }
 /* AUDIA OPTIMA — BRAND REFINEMENT */
@@ -613,102 +613,815 @@ header .brand img {
   overflow: hidden;
 }
 
+/* Continuous musical ticker: the repeat distance is the exact width of one group. */
 .ao-ticker {
-  position: absolute;
-  left: 0;
-  right: 0;
-  overflow: hidden;
-  padding: 12px 0;
-  background: rgba(255,255,255,0.025);
-  border-top: 1px solid rgba(255,255,255,0.08);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  color: #aab4c0;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 2px;
-  white-space: nowrap;
-  z-index: 2;
+  position:absolute; left:0; right:0; overflow:hidden;
+  padding:11px 0;
+  --ticker-accent: 108, 202, 218;
+  background:linear-gradient(90deg,#14191e,#1b2228 50%,#14191e);
+  border-top:1px solid rgba(var(--ticker-accent),.23);
+  border-bottom:1px solid rgba(var(--ticker-accent),.14);
+  color:#d5dce2;
+  font-size:12px; font-weight:600; letter-spacing:1.9px;
+  white-space:nowrap; z-index:2;
 }
-
-.ao-ticker-top {
-  top: 0;
+.ao-ticker-top {top:0;--ticker-accent:255,255,255;--ticker-text:#fff;color:#fff;}
+.ao-ticker-bottom {bottom:0;--ticker-accent:255,255,255;--ticker-text:#fff;border-top:0;color:#fff;background:transparent;}
+.ao-ticker::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg,transparent 28%,rgba(var(--ticker-accent),.07) 48%,transparent 67%);
+  background-size:250% 100%;
+  animation:ao-ticker-light 12s ease-in-out infinite alternate;
 }
-
-.ao-ticker-bottom {
-  bottom: 0;
-}
-
 .ao-ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ao-ticker-scroll 40s linear infinite;
+  display:flex; align-items:center; width:max-content;
+  animation:ao-ticker-scroll var(--ticker-duration,30s) linear infinite;
+  animation-play-state:paused;
+}
+.ao-ticker[data-ready] .ao-ticker-track {animation-play-state:running;}
+.ao-ticker-top .ao-ticker-track,.ao-ticker-bottom .ao-ticker-track {opacity:.60;}
+.ao-ticker-group {display:flex;align-items:center;flex:none;gap:0;}
+.ao-ticker-item {display:inline-flex;align-items:center;flex:none;gap:19px;padding:0 19px 0 0;}
+.ao-ticker-beat {
+  flex:none;display:inline-block;width:25px;height:25px;opacity:.94;
+  background-image:linear-gradient(rgb(var(--ticker-accent)),rgb(var(--ticker-accent))),
+    linear-gradient(rgb(var(--ticker-accent)),rgb(var(--ticker-accent))),
+    linear-gradient(rgb(var(--ticker-accent)),rgb(var(--ticker-accent))),
+    linear-gradient(rgb(var(--ticker-accent)),rgb(var(--ticker-accent))),
+    linear-gradient(rgb(var(--ticker-accent)),rgb(var(--ticker-accent)));
+  background-repeat:no-repeat;
+  background-position:1px center,6px center,11px center,16px center,21px center;
+  background-size:2px 9px,2px 16px,2px 24px,2px 15px,2px 8px;
+  animation:ao-ticker-beat 2.3s ease-in-out infinite alternate;
+}
+.ao-ticker-item:nth-child(3n+2) .ao-ticker-beat {animation-delay:-.8s;}
+.ao-ticker-item:nth-child(3n) .ao-ticker-beat {animation-delay:-1.6s;}
+.ao-ticker-bottom .ao-ticker-track {animation-direction:reverse;}
+@keyframes ao-ticker-scroll {from{transform:translateX(0);}to{transform:translateX(calc(-1 * var(--ticker-distance,0px)));}}
+@keyframes ao-ticker-light {from{background-position:0% 50%;}to{background-position:100% 50%;}}
+@keyframes ao-ticker-beat {0%,100%{background-size:2px 9px,2px 16px,2px 24px,2px 15px,2px 8px;}40%{background-size:2px 14px,2px 23px,2px 12px,2px 19px,2px 10px;}70%{background-size:2px 7px,2px 14px,2px 20px,2px 24px,2px 12px;}}
+.ao-ticker:hover .ao-ticker-track {animation-play-state:paused;}
+@media(max-width:600px){.ao-ticker{font-size:11px;letter-spacing:1.5px;}.ao-ticker-item{gap:14px;padding-right:14px;}}
+@media(prefers-reduced-motion:reduce){
+  .ao-ticker-track,.ao-ticker-beat,.ao-ticker::after{animation:none !important;}
 }
 
-.ao-ticker-track span {
-  flex-shrink: 0;
-  padding-right: 30px;
+
+/* Independent type performances within the continuous, fixed-width ticker. */
+.ao-ticker-label {
+  display:inline-grid;grid-template-areas:"type";align-items:center;justify-items:center;
+  flex:none;min-height:28px;padding:0 3px;
+  --type-phase:0s;--type-accent:#b9e8f5;--type-duration:9s;
+}
+.ao-ticker-label > span {
+  grid-area:type;white-space:nowrap;display:block;transform-origin:center;
+  backface-visibility:hidden;
+}
+.ao-ticker-type-a {
+  animation:ao-type-primary var(--type-duration) ease-in-out var(--type-phase) infinite;
+}
+.ao-ticker-type-b {
+  opacity:0;color:var(--type-accent);font-family:"Trebuchet MS",Helvetica,sans-serif;
+  font-size:1.18em;font-weight:700;letter-spacing:1.15px;
+  animation:ao-type-zoom var(--type-duration) ease-in-out var(--type-phase) infinite;
+}
+.ao-ticker-item:nth-child(3n+2) .ao-ticker-label {
+  --type-phase:-3s;--type-duration:11s;--type-accent:#eed1a6;
+}
+.ao-ticker-item:nth-child(3n+2) .ao-ticker-type-b {
+  font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;
+  font-size:1.2em;letter-spacing:1px;
+  animation-name:ao-type-lift;
+}
+.ao-ticker-item:nth-child(3n) .ao-ticker-label {
+  --type-phase:-6s;--type-duration:10s;--type-accent:#c6b9ed;
+}
+.ao-ticker-item:nth-child(3n) .ao-ticker-type-b {
+  font-family:Menlo,Consolas,monospace;font-weight:600;font-size:1.08em;letter-spacing:1.4px;
+  animation-name:ao-type-spark;
+}
+@keyframes ao-type-primary {
+  0%,20%,88%,100% {opacity:1;transform:translateY(0) scale(1);color:var(--ticker-text,#d5dce2);text-shadow:none;}
+  29.9%,78% {opacity:.72;transform:translateY(0) scale(.98);}
+  30%,77.9% {opacity:0;transform:translateY(0) scale(.98);}
+}
+@keyframes ao-type-zoom {
+  0%,29.9%,78%,100% {opacity:0;transform:scale(.92);text-shadow:none;}
+  30%,77.9% {opacity:.72;transform:scale(.92);text-shadow:none;}
+  36%,68% {opacity:1;transform:scale(1);text-shadow:0 0 var(--type-glow-soft,5px) var(--type-accent);}
+  51% {opacity:1;transform:scale(1.12);text-shadow:0 0 var(--type-glow-strong,12px) var(--type-accent);}
+}
+@keyframes ao-type-lift {
+  0%,29.9%,78%,100% {opacity:0;transform:translateY(4px) scale(.96);text-shadow:none;}
+  30%,77.9% {opacity:.72;transform:translateY(4px) scale(.96);text-shadow:none;}
+  36%,68% {opacity:1;transform:translateY(0) scale(1);text-shadow:0 0 var(--type-glow-soft,4px) var(--type-accent);}
+  51% {opacity:1;transform:translateY(-2px) scale(1.08);text-shadow:0 0 var(--type-glow-strong,10px) var(--type-accent);}
+}
+@keyframes ao-type-spark {
+  0%,29.9%,78%,100% {opacity:0;transform:scaleX(.9);text-shadow:none;}
+  30%,77.9% {opacity:.72;transform:scaleX(.9);text-shadow:none;}
+  36%,68% {opacity:1;transform:scaleX(1);text-shadow:0 0 var(--type-glow-soft,3px) var(--type-accent);}
+  51% {opacity:1;transform:scaleX(1.10);text-shadow:0 0 var(--type-glow-strong,12px) var(--type-accent);}
+}
+.ao-ticker-item:nth-child(3n+2) .ao-ticker-beat {
+  animation:ao-ticker-beat 2.7s ease-in-out -1s infinite alternate,ao-beat-colour 11s ease-in-out -3s infinite;
+}
+.ao-ticker-item:nth-child(3n) .ao-ticker-beat {
+  animation:ao-ticker-beat 3.1s ease-in-out -1.6s infinite alternate,ao-beat-colour 10s ease-in-out -6s infinite reverse;
+}
+.ao-ticker-top .ao-ticker-item .ao-ticker-label,
+.ao-ticker-bottom .ao-ticker-item .ao-ticker-label {--type-accent:#fff;}
+@keyframes ao-beat-colour {
+  0%,100% {filter:hue-rotate(0deg);opacity:.86;transform:scaleY(.88);}
+  45% {filter:hue-rotate(60deg) drop-shadow(0 0 4px rgba(var(--ticker-accent),.5));opacity:1;transform:scaleY(1.12);}
+  75% {filter:hue-rotate(-35deg);opacity:.94;transform:scaleY(1);}
+}
+@media(prefers-reduced-motion:reduce){
+  .ao-ticker-type-a,.ao-ticker-type-b,.ao-ticker-item .ao-ticker-beat{animation:none!important;}
+  .ao-ticker-type-a{opacity:1;}.ao-ticker-type-b{opacity:0;}
 }
 
-.ao-ticker-bottom .ao-ticker-track {
-  animation-direction: reverse;
-  animation-duration: 45s;
+/* Creative direction preview — musical worlds */
+header.world-header {
+  min-height: clamp(345px, 32vw, 700px);
+  padding: 34px 22px;
+  border-bottom: 0;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  background: #10151d;
+}
+header.world-header .brand { width: 100%; }
+header.world-header .brand img {
+  width: clamp(360px, 34vw, 590px);
+  max-width: 90%;
+  filter: drop-shadow(0 4px 20px rgba(0,0,0,.55));
+}
+header.world-header::after {
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.32), rgba(0,0,0,.05) 70%),
+              linear-gradient(to bottom, rgba(0,0,0,.04), rgba(0,0,0,.12));
+}
+.world-montage { position:absolute; inset:0; overflow:hidden; z-index:1; pointer-events:none; }
+.world-slide {
+  position:absolute; inset:-1.6%;
+  background-image:var(--art);
+  background-size:cover;
+  background-position:var(--x,50%) 50%;
+  opacity:0; z-index:0; transform:scale(1);
+  transition:opacity var(--shot-fade,2500ms) ease-in-out;
+}
+.world-slide.is-current {
+  opacity:1; z-index:2;
+  animation: var(--shot-motion,world-hold) var(--shot-duration,10300ms) var(--shot-ease,linear) both;
+}
+.world-slide.is-outgoing {
+  opacity:1; z-index:1;
+  animation: var(--shot-motion,world-hold) var(--shot-duration,10300ms) var(--shot-ease,linear) both;
+}
+/* Independently choreographed shots: controlled pans, tilts and dolly moves. */
+@keyframes world-hold {
+  from, to { transform: none; }
+}
+@keyframes world-pan-left {
+  from {transform:translate3d(1.5%,0,0) scale(1.018);}
+  to {transform:translate3d(-1.5%,0,0) scale(1.018);}
+}
+@keyframes world-pan-right {
+  from {transform:translate3d(-1.4%,0,0) scale(1.018);}
+  to {transform:translate3d(1.4%,0,0) scale(1.018);}
+}
+@keyframes world-diagonal-up {
+  from {transform:translate3d(-.7%,1.1%,0) scale(1.015);}
+  to {transform:translate3d(.7%,-1.1%,0) scale(1.025);}
+}
+@keyframes world-diagonal-down {
+  from {transform:translate3d(.8%,-1.1%,0) scale(1.025);}
+  to {transform:translate3d(-.8%,1.1%,0) scale(1.015);}
+}
+@keyframes world-push {
+  from {transform:scale(1);}
+  to {transform:scale(1.035);}
+}
+@keyframes world-pull {
+  from {transform:scale(1.035);}
+  to {transform:scale(1);}
+}
+@keyframes world-rise {
+  from {transform:translateY(1.1%) scale(1.01);}
+  to {transform:translateY(-1.1%) scale(1.01);}
+}
+@keyframes world-settle {
+  from {transform:translateY(-1.1%) scale(1.012);}
+  to {transform:translateY(1.1%) scale(1.012);}
+}
+/* Localised movement: the sea catches the sun, the instruments glow,
+   and the woodland has a subtle ambient breeze. No artwork deformation. */
+.world-performer::after {
+  content:""; position:absolute; pointer-events:none; mix-blend-mode:screen;
+}
+.world-ocean::after {
+  left:74%; top:64%; width:24%; height:34%;
+  background:repeating-linear-gradient(176deg,transparent 0 12px,rgba(255,228,163,.16) 13px 15px,transparent 17px 27px);
+  mask-image:radial-gradient(ellipse,black 12%,transparent 68%);
+  animation:water-shimmer 5s ease-in-out infinite alternate;
+}
+.world-cosmic::after {
+  left:75%; top:41%; width:19%; height:35%;
+  background:radial-gradient(ellipse at 26% 24%,rgba(255,230,155,.26),transparent 28%),
+             radial-gradient(ellipse at 66% 82%,rgba(255,221,112,.22),transparent 30%);
+  animation:instrument-light 3.4s ease-in-out infinite alternate;
+}
+.world-woodland::after {
+  inset:0;
+  background:
+    radial-gradient(ellipse at 13% 12%,rgba(255,196,103,.15),transparent 23%),
+    radial-gradient(ellipse at 73% 80%,rgba(255,196,103,.08),transparent 18%);
+  animation:instrument-light 7s ease-in-out infinite alternate;
+}
+@keyframes water-shimmer {from{opacity:.28;transform:scaleY(.97)}to{opacity:.85;transform:scaleY(1.03)}}
+@keyframes instrument-light {from{opacity:.14}to{opacity:.95}}
+@media (max-width:600px) {.world-performer::after {display:none;}}
+@media (prefers-reduced-motion:reduce) {.world-performer::after {animation:none;}}
+/* Inked comic shots feature quiet stage-light movement instead of deforming faces. */
+.world-comic::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  mix-blend-mode:screen; opacity:.0;
+  animation:comic-stage-light var(--light-time,5s) ease-in-out infinite alternate;
+}
+.world-comic-hero::after {
+  background:radial-gradient(ellipse at 23% 62%,rgba(255,180,106,.22),transparent 23%),
+             radial-gradient(ellipse at 80% 28%,rgba(152,95,255,.12),transparent 31%);
+}
+.world-comic-drums::after {
+  background:radial-gradient(ellipse at 65% 38%,rgba(255,227,153,.22),transparent 13%),
+             radial-gradient(ellipse at 18% 20%,rgba(116,255,190,.10),transparent 25%);
+}
+.world-comic-dj::after {
+  background:radial-gradient(ellipse at 89% 53%,rgba(85,158,255,.19),transparent 29%),
+             radial-gradient(ellipse at 23% 78%,rgba(255,69,208,.13),transparent 23%);
+}
+@keyframes comic-stage-light {from{opacity:.18}to{opacity:.8}}
+@media (max-width:600px) {.world-comic::after {display:none;}}
+@media (prefers-reduced-motion:reduce) {.world-comic::after {animation:none;}}
+/* A separate atmospheric layer moves independently of the camera.
+   Soft reflected light ties the scenes together, without warping the artwork. */
+.world-atmosphere {
+  position:absolute; inset:0; z-index:4; overflow:hidden; pointer-events:none;
+  mix-blend-mode:screen; opacity:.40;
+}
+.world-atmosphere:before {
+  content:""; position:absolute; inset:-30%;
+  background:radial-gradient(ellipse at 18% 75%, rgba(255,185,95,.16), transparent 23%),
+             radial-gradient(ellipse at 80% 24%, rgba(105,220,255,.10), transparent 27%);
+  animation:world-air 24s ease-in-out infinite alternate;
+}
+.world-atmosphere:after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(106deg,transparent 25%,rgba(255,221,174,.075) 48%,transparent 66%);
+  opacity:0;
+  animation:world-light 18s ease-in-out infinite;
+}
+@keyframes world-air {
+  from {opacity:.4; transform:translateY(2%);}
+  to {opacity:.8; transform:translateY(-2%);}
+}
+@keyframes world-light {
+  0%,100% {opacity:0;} 50% {opacity:.35;}
+}
+.world-nav {
+  display:flex; justify-content:center; gap:clamp(22px, 5vw, 92px);
+  background:#111318; border-top:1px solid rgba(255,255,255,.1);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  padding:0 18px;
+}
+.world-nav a {
+  display:flex; align-items:center; justify-content:center; position:relative;
+  min-height:72px; padding:0 18px; text-transform:uppercase;
+  color:#eef0f2; font-weight:600; font-size:17px; letter-spacing:3px;
+}
+.world-nav a::after {content:""; position:absolute; left:14px; right:14px; bottom:15px; height:1px; background:#e2b287; transform:scaleX(0); transition:transform .2s;}
+.world-nav a:hover::after, .world-nav a:focus-visible::after { transform:scaleX(1); }
+@media (max-width:600px) {
+  header.world-header {min-height:310px; padding:30px 14px;}
+  header.world-header .brand img {width:340px; max-width:96%;}
+  .world-slide { background-position:var(--mobile-x,50%) 50%; }
+  .world-nav {gap:0; padding:0 6px; flex-wrap:nowrap;}
+  .world-nav a {flex:1; min-height:60px; padding:0 6px; font-size:14px; letter-spacing:2px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .world-slide {transition:none; animation:none !important; }
+  .world-atmosphere {display:none;}
 }
 
-@keyframes ao-ticker-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* Signature art-direction test — restrained movement, full-width composition. */
+header.signature-header {
+  height:clamp(300px,32vw,700px);
+  min-height:0;
+  padding:32px 24px;
+  background:#14252d;
+}
+.signature-montage {container-type:size;}
+.signature-art {
+  position:absolute; top:50%; left:50%;
+  width:max(100%,300cqh); aspect-ratio:3;
+  transform:translate(-50%,-50%) scale(1.01);
+  animation:signature-drift 24s cubic-bezier(.45,.08,.55,.92) infinite alternate;
+}
+.signature-art img {width:100%;height:100%;display:block;object-fit:cover;}
+.signature-resonance {
+  position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse at 77% 42%,rgba(128,210,255,.19) 0%,transparent 8%),
+    radial-gradient(ellipse at 81% 52%,rgba(128,210,255,.20) 0%,transparent 7%),
+    radial-gradient(ellipse at 78% 61%,rgba(128,210,255,.17) 0%,transparent 7%);
+  animation:signature-light 7s ease-in-out infinite alternate;
+}
+@keyframes signature-drift {
+  from {transform:translate(-50%,-50%) scale(1.01);}
+  to {transform:translate(-50%,-50%) scale(1.045);}
+}
+@keyframes signature-light {from{opacity:.18;}to{opacity:.85;}}
+header.signature-header::after {
+  background:radial-gradient(ellipse at 47% 48%,rgba(4,15,23,.24),transparent 65%);
+}
+header.signature-header .brand {transform:none;justify-content:center;align-items:center;}
+header.signature-header .brand img {width:clamp(300px,32vw,550px);margin:0 auto;}
+@media(max-width:950px) {
+  header.signature-header {height:clamp(230px,34vw,345px);}
+  .signature-art {left:auto;right:0;transform:translate(0,-50%) scale(1.01);transform-origin:85% center;animation:signature-drift-small 24s ease-in-out infinite alternate;}
+  header.signature-header .brand {transform:none;}
+  header.signature-header .brand img {width:clamp(200px,34vw,350px);}
+}
+@keyframes signature-drift-small {
+  from {transform:translate(0,-50%) scale(1.01);}
+  to {transform:translate(0,-50%) scale(1.035);}
+}
+@media(max-width:600px) {
+  header.signature-header {height:360px;padding:24px 14px;justify-content:flex-start;align-items:center;}
+  header.signature-header .brand {transform:none;align-self:center;}
+  header.signature-header .brand img {width:220px;max-height:105px;}
+  .signature-art {top:60%;left:auto;right:0;}
+  header.signature-header::after {background:linear-gradient(180deg,rgba(5,15,20,.77),transparent 48%);}
+}
+@media(prefers-reduced-motion:reduce) {.signature-art,.signature-resonance {animation:none;}}
+
+/* One continuous, full-width sound field with restrained brand typography. */
+.ao-sound-field {
+  position:relative;isolation:isolate;overflow:hidden;
+}
+.ao-opening {
+  position:relative;overflow:hidden;background:transparent;
+}
+.ao-sound-field > .sound-montage {
+  position:absolute;inset:0 0 auto;height:var(--ao-field-height,100%);z-index:-2;pointer-events:none;
+  background:linear-gradient(180deg,#080d13 0%,#111923 52%,#101113 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 72%,rgba(0,0,0,.65) 89%,transparent 100%);
+}
+#ao-sound-motion, #ao-footer-motion {display:block;width:100%;height:100%;}
+.ao-sound-field::after {
+  content:"";position:absolute;inset:0 0 auto;height:var(--ao-field-height,100%);z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(7,10,14,.70) 0%,transparent 14%,transparent 72%,rgba(16,17,19,.25) 87%,#101113 100%),
+    radial-gradient(ellipse at 50% 28%,rgba(8,12,17,.34),transparent 60%);
+}
+.ao-opening > .world-nav {
+  position:relative;z-index:4;margin:0;
+  padding:10px clamp(22px,4vw,64px) 5px;
+  justify-content:flex-end;gap:clamp(9px,1.3vw,16px);
+  flex-wrap:nowrap;background:transparent;border:0;
+}
+.ao-opening > .world-nav a {
+  height:38px;min-height:38px;flex:0 0 104px;padding:0 10px;
+  font-size:11px;font-weight:500;letter-spacing:1.9px;
+  color:#e0e5eb;border:1px solid rgba(205,218,230,.42);background:rgba(14,19,25,.16);
+  transition:color .2s,border-color .2s,background .2s;
+}
+.ao-opening > .world-nav a::after {display:none;}
+.ao-opening > .world-nav a:hover,.ao-opening > .world-nav a:focus-visible {
+  color:#fff;border-color:#e0e5eb;background:rgba(225,235,245,.10);
+}
+.ao-opening header.sound-header {
+  height:clamp(300px,29vw,565px);min-height:0;padding:30px 24px;
+  background:transparent;justify-content:center;align-items:center;
+}
+.ao-opening header.sound-header::after {background:none;}
+.ao-opening header.sound-header .brand {transform:none;justify-content:center;align-items:center;}
+.ao-opening header.sound-header .brand img {
+  width:clamp(480px,50vw,860px);margin:0 auto;
+  transform:scale(1.18);transform-origin:center;
+  filter:drop-shadow(0 3px 18px rgba(0,0,0,.65));
+}
+.ao-opening > .ao-ticker-top, .about > .ao-ticker-top {
+  position:relative;inset:auto;top:auto;padding:6px 0;
+  transform:translateY(13px);
+  background:transparent;border:0;
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+}
+.ao-ticker-top::after,.ao-opening .ao-ticker-bottom::after {display:none;}
+.ao-ticker-top,.ao-opening .ao-ticker-bottom {--type-glow-strong:5px;--type-glow-soft:2px;}
+.ao-ticker-top .ao-ticker-track,.ao-opening .ao-ticker-bottom .ao-ticker-track {opacity:.47;}
+.ao-ticker-top .ao-ticker-item .ao-ticker-type-a,
+.ao-ticker-top .ao-ticker-item .ao-ticker-type-b {
+  font-family:Helvetica,Arial,sans-serif;font-weight:600;font-style:normal;
+  font-size:1em;letter-spacing:inherit;
 }
 
-.ao-ticker:hover .ao-ticker-track {
-  animation-play-state: paused;
+.ao-opening > .hero {
+  background:transparent;padding:calc(clamp(23px,3vw,43px) + 12px) 24px 20px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ao-ticker-track {
-    animation: none;
+.ao-opening > .hero::before,.ao-opening > .hero::after {display:none;}
+.ao-opening > .hero h1 {
+  font-size:clamp(34px,5.5vw,64px);font-weight:600;letter-spacing:-.04em;line-height:1.13;
+  margin:16px auto;min-height:2.26em;
+  color:#e5e9ed;
+}
+/* Individual letters gently alternate between solid and outlined white. */
+#ao-banner-title .ao-banner-ink {
+  -webkit-text-stroke:1px transparent;
+  -webkit-text-fill-color:currentColor;
+  transition:-webkit-text-fill-color .85s ease-in-out,-webkit-text-stroke-color .85s ease-in-out;
+}
+#ao-banner-title .ao-banner-ink.is-outlined {
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke-color:currentColor;
+}
+@media(prefers-reduced-motion:reduce){
+  #ao-banner-title .ao-banner-ink,#ao-banner-title .ao-banner-ink.is-outlined {
+    transition:none;-webkit-text-fill-color:currentColor;-webkit-text-stroke-color:transparent;
   }
 }
+/* Separate headline lines and words for staggered, cinematic reveals. */
+.ao-banner-line {display:block;overflow:hidden;}
+.ao-banner-word,.ao-banner-phrase,.ao-banner-char {display:inline-block;vertical-align:baseline;}
+.ao-banner-phrase {max-width:100%;}
+.ao-opening #ao-banner-label {min-height:1.6em;}
+.ao-opening > .hero p {
+  font-size:15px;line-height:1.65;color:#c4ccd2;
+  max-width:580px;min-height:3.3em;margin:13px auto 0;
+}
+@media(max-width:950px){
+  .ao-opening header.sound-header {height:clamp(235px,34vw,340px);padding:12px 24px;}
+  .ao-opening header.sound-header .brand img {width:clamp(360px,55vw,560px);}
+}
+@media(max-width:600px){
+  .ao-opening > .world-nav {justify-content:center;padding:7px 14px 4px;gap:8px;}
+  .ao-opening > .world-nav a {flex:0 1 104px;min-width:0;font-size:10px;letter-spacing:1.4px;min-height:38px;height:38px;padding:0 6px;}
+  .ao-opening header.sound-header {height:260px;padding:20px 14px;}
+  .ao-opening header.sound-header .brand img {width:clamp(270px,95vw,455px);max-width:100%;transform:scale(1.04);}
+  .ao-opening > .hero {padding:29px 20px 20px;}
+  .ao-opening > .hero h1 {font-size:clamp(28px,7.1vw,42px);margin:16px auto;}
+  .ao-opening > .hero p {font-size:14px;min-height:4.95em;margin:10px auto 0;}
+}
+/* The closing panel shares the opening's sound field and faded monochrome ticker. */
+#music {padding-top:clamp(23px,3vw,36px);padding-bottom:12px;}
+/* Stable release panels use the same complete border as Albums. */
+#music .release {
+  position:relative;isolation:isolate;
+  background:#191b1e;border:1px solid #303236;border-radius:6px;
+}
+#music .release:hover {border-color:#50555e;}
+@media(max-width:650px){#music .releases{gap:12px;}}
+.release-heading {display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:30px;flex-wrap:wrap;}
+.release-heading .section-title {margin:0;display:flex;align-items:center;gap:12px;}
+.release-heading .genre-arrow {position:relative;display:inline-block;width:17px;height:1px;background:#aab1b8;flex:none;}
+.release-heading .genre-arrow::after {content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:1px solid #aab1b8;border-right:1px solid #aab1b8;transform:rotate(45deg);}
+.release-genre {display:flex;align-items:center;gap:14px;margin-left:auto;}
+.release-genre label {font-size:13px;letter-spacing:5px;color:#aaa;text-transform:uppercase;white-space:nowrap;}
+.release-genre select {
+  appearance:none;-webkit-appearance:none;
+  font:500 12px Helvetica,Arial,sans-serif;letter-spacing:.6px;
+  color:#e1e6eb;background-color:rgba(16,17,19,.64);
+  background-image:linear-gradient(45deg,transparent 50%,#b7bec5 50%),linear-gradient(135deg,#b7bec5 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 12px) 50%;
+  background-size:4px 4px;background-repeat:no-repeat;
+  border:1px solid #565d65;border-radius:3px;
+  padding:8px 30px 8px 12px;min-height:34px;min-width:165px;
+  cursor:pointer;color-scheme:dark;transition:background-color .2s,border-color .2s;
+}
+.release-genre select:hover {border-color:#a5b0ba;background-color:#22292f;}
+.release-genre select:focus-visible {outline:2px solid #9fc3d9;outline-offset:3px;}
+.release-genre option {background:#191b1e;color:#e1e6eb;}
+.release-genre option:disabled {color:#9299a1;}
+#music [hidden] {display:none !important;}
+#music .releases:has(>article[hidden]) {grid-template-columns:1fr;}
+@media(max-width:650px){.release-heading{gap:12px}.release-genre{gap:10px}.release-genre label{letter-spacing:3px}.release-genre select{min-width:140px;max-width:180px;}}
+@media(max-width:430px){.release-heading{gap:10px}.release-genre{gap:8px}.release-genre label{font-size:11px;letter-spacing:2px}.release-genre select{min-width:130px;max-width:165px;}}
+.about {border-top:0;}
+.about > .ao-ticker-top {transform:none;}
+.about > .ao-ticker-top .ao-ticker-track {animation-direction:reverse;}
+footer.ao-closing {
+  position:relative;isolation:isolate;overflow:hidden;
+  border:0;background:#101113;
+}
+.ao-closing .footer-logo {
+  position:relative;top:17px;
+}
+.ao-closing > .sound-montage {
+  position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(180deg,#101113,#101b25,#0a1017);
+  mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.08) 12%,rgba(0,0,0,.58) 29%,#000 44%,#000 73%,rgba(0,0,0,.55) 87%,transparent 100%);
+}
+.ao-closing::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 70%,rgba(8,12,17,.28),transparent 68%);
+}
+
+/* Two release channels, with a reusable 16:9 billboard on Videos. */
+.release-channel {
+  margin:0; padding:12px 20px; font-size:13px; font-weight:600;
+  letter-spacing:2.6px; text-transform:uppercase; color:#ddd;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.release-channel-genre {
+  color:#93989e;font-size:10px;font-weight:500;letter-spacing:1.6px;
+  text-transform:uppercase;text-align:right;
+}
+.video-billboard {
+  position:relative; aspect-ratio:16/9; isolation:isolate;
+}
+.video-billboard img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  opacity:0; transition:opacity .36s ease;
+  transform:none;
+}
+.video-billboard img.is-current {opacity:1; transform:none;}
+.video-billboard:hover img {transform:none;}
+.video-category-row {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:5px; min-height:28px; flex-wrap:wrap;
+}
+.video-category-row .category {font-size:clamp(12px,1.65vw,16px);font-weight:400;letter-spacing:.8px;color:#b4b4b4;white-space:nowrap;}
+.video-category-row .one-hour-label {border:1px solid rgba(180,188,197,.5);padding:2px 8px;border-radius:2px;}
+.video-browse {
+  flex:none;white-space:nowrap;appearance:none; font-family:inherit; background:transparent;
+  border:0; border-radius:2px; color:#eee;
+  font-size:10px; font-weight:600; letter-spacing:1px;
+  padding:4px 2px; display:inline-flex; align-items:center;
+  gap:9px; cursor:pointer; min-height:28px;
+  transition:background .2s,border-color .2s;
+}
+.video-browse span {font-size:22px; line-height:1; font-weight:400;}
+.video-browse:hover {color:#fff;text-decoration:underline;}
+.release-navigation {display:flex;align-items:center;gap:8px;margin-left:auto;flex:none;}
+.release-navigation .video-browse {gap:5px;letter-spacing:.6px;}
+#music .video-back[hidden] {display:inline-flex !important;visibility:hidden;pointer-events:none;}
+#music .release-navigation {width:112px;gap:4px;justify-content:flex-end;}
+#music .release-navigation .video-browse {padding-left:0;padding-right:0;}
+#music .release-navigation .video-browse:not(.video-back) {width:58px;justify-content:flex-end;}
+#music .release-navigation .video-back {width:50px;justify-content:flex-end;}
+@media(min-width:651px) and (max-width:900px){#music .video-category-row .category{font-size:12px;letter-spacing:.55px;}}
+/* Keep the two rotating billboards aligned without reserving album-only gaps. */
+#music .track-preview {min-height:62px;}
+#music .track-content .track-details {display:flow-root;}
+#music .releases > .release {
+  display:flex;flex-direction:column;align-self:stretch;padding-bottom:0;
+}
+#music .releases > .release > .artwork {flex:none}
+#music .video-release > .release-content {
+  display:flex;flex-direction:column;flex:1 0 auto;justify-content:space-between;
+  gap:10px;
+}
+#music .video-release .video-subscribe {margin-top:auto;}
+#music .track-release > .track-content {flex:1 0 auto;}
+/* Albums have their own horizontal layout and no placeholder controls. */
+#music .album-release {
+  margin-top:8px; padding-bottom:0; align-self:auto;
+  background:#191b1e;border:1px solid #303236;border-radius:6px;
+}
+#music .album-release:hover {border-color:#50555e;}
+.album-body {display:grid;grid-template-columns:minmax(0,29%) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,32px);padding:0 20px 10px;}
+.album-cover {display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:3px;}
+.album-details {min-width:0;}
+.album-title-row {display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.album-title-row h2 {min-width:0;flex:1;}
+.video-browse:disabled {opacity:.48;cursor:default;text-decoration:none;}
+#music .album-details h2 {margin:0 0 8px;}
+.album-details > p {margin:0 0 12px;line-height:1.5;}
+.album-release .track-platforms {grid-template-columns:repeat(2,minmax(0,1fr));}
+.album-release .track-section {margin-top:12px;}
+@media(max-width:650px){
+  #music .video-release > .release-content {flex:0 0 auto;gap:8px;}
+  #music .video-release .video-subscribe {margin-top:11px;}
+  #music .releases > .release {padding-bottom:0;}
+  .album-body {grid-template-columns:minmax(0,1fr);gap:16px;padding:0 16px 10px;}
+  .album-cover {max-width:300px;justify-self:center;}
+}
+@media(max-width:400px){.album-release .track-platforms {grid-template-columns:1fr;}}
+#music + .about {padding:36px 24px 0;}
+.about .section-title {margin-bottom:20px;}
+.about p.our-sound-details {margin-top:12px;}
+#connect {padding:36px 20px 24px;}
+#connect .section-title {text-align:center;margin-bottom:18px;}
+@media(max-width:600px){#music + .about {padding-top:30px;}#connect {padding-top:30px;}}
+.footer-legal {
+  appearance:none;background:transparent;border:0;color:#bbb;cursor:pointer;
+  font:inherit;letter-spacing:1.4px;margin:10px 0 0;padding:6px 2px;
+}
+.footer-legal:hover,.footer-legal:focus-visible {color:#fff;text-decoration:underline;text-underline-offset:4px;}
+.legal-dialog {
+  color:#d7d9dc;background:#191b1e;border:1px solid #565b62;
+  border-radius:8px;max-width:min(700px,calc(100vw - 32px));width:100%;
+  max-height:82vh;padding:0;overflow:auto;text-align:left;
+  font:14px/1.65 Helvetica,Arial,sans-serif;letter-spacing:0;color-scheme:dark;
+}
+.legal-dialog::backdrop {background:rgba(5,8,12,.8);}
+.legal-header {
+  position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;
+  background:#191b1e;border-bottom:1px solid #393d43;padding:14px 24px;z-index:1;
+}
+.legal-header h2 {font-size:20px;font-weight:600;color:#fff;margin:0;}
+.legal-header button {background:transparent;border:0;color:#ddd;font-size:28px;line-height:1;cursor:pointer;padding:4px 8px;}
+.legal-header button:hover {color:#fff;}
+.legal-body {padding:8px 24px 24px;}
+.legal-body h3 {font-size:14px;font-weight:600;color:#eee;margin:17px 0 5px;}
+.legal-body p {color:#b9bdc3;margin:0 0 12px;}
+.legal-body a {color:#b3d7ed;text-underline-offset:3px;overflow-wrap:anywhere;}
+.legal-body .legal-date {color:#92979f;font-size:12px;margin-top:10px;}
+
+
+.video-browse.is-next,.video-browse.is-next:hover,.video-back,.video-back:hover {color:#70baff;}
+.video-browse:focus {outline:none;}
+.video-browse:focus-visible {outline:none;text-decoration:underline;text-underline-offset:4px;}
+.release-content p {margin:5px 0 7px;line-height:1.5;}
+#video-details, #single-details {min-height:0;}
+#video-description, #single-description {margin:4px 0 5px;}
+.release h2 {font-family:Helvetica,Arial,sans-serif;font-weight:600;letter-spacing:-.04em;line-height:1.13;font-size:clamp(28px,3.7vw,40px);overflow-wrap:break-word;}
+.video-title-row h2 {margin:2px 0;}
+#single-details .video-title-row {min-height:68px;}
+#single-description {min-height:3em;}
+/* Primary YouTube conversion action: clearly distinct from the Watch links. */
+.video-subscribe {
+  position:relative; margin-top:11px; padding:18px 0 4px; display:flex; align-items:center;
+  justify-content:center; gap:8px;
+}
+.video-subscribe::before {
+  content:""; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(153,176,192,.24) 30%,rgba(153,176,192,.24) 70%,transparent);
+  pointer-events:none;
+}
+.subscribe-pointer {
+  font-family:Georgia,"Times New Roman",serif; font-size:33px; line-height:1;
+  color:#f4ede9; flex:none; text-shadow:0 0 12px #e3e6eb28;
+  animation:subscribe-point 2.8s ease-in-out infinite;
+}
+.video-subscribe .subscribe-button {
+  position:relative; isolation:isolate; overflow:hidden; display:inline-flex;
+  align-items:center; justify-content:center; gap:10px; min-height:46px;
+  max-width:calc(100% - 40px); padding:10px 14px; border:1px solid #737982;
+  border-radius:5px; background:linear-gradient(120deg,#26292e,#41464d 55%,#26292e);
+  color:#fff; text-decoration:none; font-size:13px; font-weight:700;
+  letter-spacing:.45px; text-align:center; cursor:pointer;
+  animation:subscribe-glow 4s ease-in-out infinite;
+  transition:background .2s,transform .2s;
+}
+.subscribe-copy {display:flex;flex-direction:column;align-items:center;line-height:1.35;gap:2px;}
+.subscribe-copy small {font-size:9px;font-weight:500;letter-spacing:1.15px;color:#d3d8df;}
+.subscribe-button::before {
+  content:""; position:absolute; inset:-40% -30%; z-index:-1; pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,#ffffff12 49%,transparent 63%);
+  transform:translateX(-100%); animation:subscribe-sheen 5s ease-in-out infinite;
+}
+.subscribe-youtube {
+  display:grid; place-items:center; border-radius:4px; background:#fff;
+  width:25px; height:17px; flex:none;
+}
+.subscribe-youtube::after {
+  content:""; width:0; height:0; margin-left:2px;
+  border-top:4px solid transparent; border-bottom:4px solid transparent;
+  border-left:7px solid #42474e;
+}
+.video-subscribe .subscribe-button:hover {background:#626a73;transform:translateY(-1px);}
+.video-subscribe .subscribe-button:focus-visible {outline:2px solid white;outline-offset:4px;}
+@keyframes subscribe-point {
+  0%,45%,100% {transform:translateX(-3px);}
+  18%,30% {transform:translateX(4px);}
+}
+@keyframes subscribe-sheen {
+  0%,58% {transform:translateX(-100%);}
+  83%,100% {transform:translateX(100%);}
+}
+@keyframes subscribe-glow {
+  0%,100% {box-shadow:0 2px 12px #e0e4e912;}
+  50% {box-shadow:0 2px 19px #e0e4e925;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .subscribe-pointer,.video-subscribe .subscribe-button,.subscribe-button::before {animation:none;}
+}
+.video-title-row {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.video-title-row h2 {flex:1;min-width:0;}
+#video-watch, #single-watch {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  flex:none; width:max-content; min-height:52px; margin:0;
+  font-size:12px; font-weight:600; letter-spacing:2px; color:#fff;
+  text-decoration:none; cursor:pointer; padding:2px 0 2px 4px;
+}
+.video-play-icon {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  border:1px solid #aeb5bb; color:#fff; transition:background .2s,color .2s;
+}
+.video-play-icon::after {
+  content:""; width:0; height:0; margin-left:3px;
+  border-top:9px solid transparent; border-bottom:9px solid transparent;
+  border-left:13px solid currentColor;
+}
+#video-watch:hover .video-play-icon, #single-watch:hover .video-play-icon {color:#181b1e;background:#fff;}
+.video-coming.ao-ticker {
+  position:relative; inset:auto; overflow:hidden; background:none; border:0;
+  color:#98d2a0; font-size:12px; line-height:1.6; font-weight:400;
+  letter-spacing:.2px; padding:2px 0; margin:0;
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.video-coming.ao-ticker::after {display:none;}
+.video-coming .ao-ticker-group span {display:inline-block;flex:none;padding-right:12px;}
+.video-coming[hidden] {display:none;}
+.album-release .album-coming.ao-ticker {margin:0 20px 12px;}
+@media(max-width:650px){.album-release .album-coming.ao-ticker {margin:0 16px 12px;}}
+@media(prefers-reduced-motion:reduce){
+  .video-coming.ao-ticker {white-space:normal;mask-image:none;}
+  .video-coming .ao-ticker-track,.video-coming .ao-ticker-group {display:block;width:auto;}
+  .video-coming .ao-ticker-group span {padding:0;}
+  .video-coming .ao-ticker-group[aria-hidden="true"] {display:none;}
+}
+@media(max-width:650px) {
+  .video-category-row .category {letter-spacing:.6px;}
+  #video-details, #single-details {min-height:0;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .video-billboard img,.video-browse {transition:none;}
+}
+
+
+/* Independent releases: artwork, streaming and licence links. */
+.track-billboard {aspect-ratio:1; background:#0c0d0f; isolation:isolate;}
+.track-billboard::before {content:""; position:absolute; inset:0; z-index:-1; background:var(--cover-bg) center/cover no-repeat; filter:blur(20px) brightness(.42); transform:scale(1.12);}
+.track-billboard img {object-fit:contain;aspect-ratio:auto;}
+.track-release .track-details {min-height:0;}
+.track-release .track-details h2 {margin:8px 0 4px;}
+.track-preview {margin:12px 0 0;}
+.track-label {font-size:10px;letter-spacing:1.7px;color:#aaa;margin-bottom:6px;}
+#track-audio {display:block;width:100%;height:40px;color-scheme:dark;}
+.track-section {margin-top:14px;padding-top:12px;border-top:1px solid #ffffff13;}
+.track-section h4 {font-size:11px;letter-spacing:1.6px;font-weight:600;color:#d0d2d4;margin:0 0 8px;}
+.track-platforms {display:grid;grid-template-columns:1fr;gap:6px;}
+.track-platform {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 14px;border:1px solid #50555e;border-radius:6px;background:#22252a;color:#f0f0f0;font-size:13px;font-weight:600;text-decoration:none;transition:background .2s,border-color .2s,color .2s;}
+.track-platform:hover {background:#323c46;color:#fff;border-color:#9fc3d9;}
+.track-platform:focus-visible {outline:2px solid #9fc3d9;outline-offset:3px;}
+.track-platform span {color:#b5c5d5;font-size:15px;}
+.track-release .track-availability-note {margin:8px 0 0;color:#a6a6a6;font-size:12px;line-height:1.5;}
+.track-availability-note strong,.track-note strong {color:#9fc3d9;font-size:inherit;}
+.track-license-info {font-size:12px;color:#a6a6a6;line-height:1.5;margin:0 0 8px;}
+.track-release .track-note {font-size:12px;color:#a6a6a6;line-height:1.5;margin:8px 0 0;}
+.track-release .track-unavailable {font-size:12px;color:#a6a6a6;margin:4px 0;line-height:1.5;}
+.track-release [hidden] {display:none !important;}
+@media(max-width:650px){.track-release .track-details{min-height:0;}}
+
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="ao-landscapes" aria-hidden="true">
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
+<div class="ao-sound-field">
+  <div class="sound-montage" aria-hidden="true">
+    <canvas id="ao-sound-motion"></canvas>
   </div>
-  <a class="brand" href="./">
-    <img src="./AO_Final%20Logo_White%20(1).png"
-         alt="Audia Optima">
-  </a>
-
-  <nav>
-    <a href="#music">MUSIC</a>
-    <a href="#about">ABOUT</a>
-    <a href="#connect">CONNECT</a>
+<div class="ao-opening">
+  <nav class="world-nav" aria-label="Main navigation">
+    <a href="#music">Music</a>
+    <a href="#about">About</a>
+    <a href="#connect">Connect</a>
   </nav>
-</header>
-
-<main>
-
-  <div class="hero">
 
   <div class="ao-ticker ao-ticker-top">
     <div class="ao-ticker-track">
-      <span>LO-FI • NEO-SOUL • HOUSE • AMAPIANO • AFRO HOUSE • CHILLOUT • ELECTRONIC • R&B • INSTRUMENTAL •</span>
-      <span aria-hidden="true">LO-FI • NEO-SOUL • HOUSE • AMAPIANO • AFRO HOUSE • CHILLOUT • ELECTRONIC • R&B • INSTRUMENTAL •</span>
+      <div class="ao-ticker-group">
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">LO-FI</span><span class="ao-ticker-type-b" aria-hidden="true">LO-FI</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">NEO-SOUL</span><span class="ao-ticker-type-b" aria-hidden="true">NEO-SOUL</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">HOUSE</span><span class="ao-ticker-type-b" aria-hidden="true">HOUSE</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">AMAPIANO</span><span class="ao-ticker-type-b" aria-hidden="true">AMAPIANO</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">AFRO HOUSE</span><span class="ao-ticker-type-b" aria-hidden="true">AFRO HOUSE</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">CHILLOUT</span><span class="ao-ticker-type-b" aria-hidden="true">CHILLOUT</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">ELECTRONIC</span><span class="ao-ticker-type-b" aria-hidden="true">ELECTRONIC</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">R&amp;B</span><span class="ao-ticker-type-b" aria-hidden="true">R&amp;B</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+        <span class="ao-ticker-item"><span class="ao-ticker-label"><span class="ao-ticker-type-a">INSTRUMENTAL</span><span class="ao-ticker-type-b" aria-hidden="true">INSTRUMENTAL</span></span><i class="ao-ticker-beat" aria-hidden="true"></i></span>
+      </div>
     </div>
   </div>
+<header class="world-header sound-header">
+  <a class="brand" href="./">
+    <img src="./AO_Final%20Logo_White%20(1).png" alt="Audia Optima">
+  </a>
+</header>
+  <div class="hero">
+
 
   <div class="eyebrow" id="ao-banner-label">
   INDEPENDENT MUSIC · GLOBAL SOUND
 </div>
 
-<h1 id="ao-banner-title">Music without<br>boundaries.</h1>
+<h1 id="ao-banner-title">
+  <span class="ao-banner-line">Music without</span>
+  <span class="ao-banner-line">boundaries.</span>
+</h1>
 
 <p id="ao-banner-description">
   Explore a world of sound. Independent music
@@ -716,9 +1429,7 @@ header .brand img {
   global audience.
 </p>
 
-<a class="button" href="#music">
-  EXPLORE THE MUSIC
-</a>
+
 
 <script>
 (() => {
@@ -750,160 +1461,302 @@ header .brand img {
     ]
   ];
 
-  const elements = [
-    document.getElementById("ao-banner-label"),
-    document.getElementById("ao-banner-title"),
-    document.getElementById("ao-banner-description")
-  ];
-
+  const label = document.getElementById("ao-banner-label");
+  const lines = [...document.querySelectorAll("#ao-banner-title .ao-banner-line")];
+  const description = document.getElementById("ao-banner-description");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let current = 0;
-
-  elements.forEach(el => {
-    el.style.transition = "opacity 0.6s ease";
-  });
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  setInterval(() => {
-    elements.forEach(el => el.style.opacity = "0");
-
-    setTimeout(() => {
-      current = (current + 1) % banners.length;
-
-      elements[0].textContent = banners[current][0];
-      elements[1].innerHTML = banners[current][1];
-      elements[2].textContent = banners[current][2];
-
-      elements.forEach(el => el.style.opacity = "1");
-    }, 600);
-  }, 6000);
+  let inkActive = true;
+  // Inline spans (not inline-blocks) keep the original headline's word wrapping and spacing.
+  function settleLine(line,text) {
+    const fragment=document.createDocumentFragment();
+    for(const char of Array.from(text)){
+      if(/\p{L}/u.test(char)){
+        const letter=document.createElement("span");
+        letter.className="ao-banner-ink";
+        letter.textContent=char;
+        fragment.append(letter);
+      }else fragment.append(document.createTextNode(char));
+    }
+    line.replaceChildren(fragment);
+  }
+  function shiftInk(){
+    if(!inkActive || reduced.matches || document.hidden)return;
+    for(const line of lines){
+      const letters=[...line.querySelectorAll(".ao-banner-ink")];
+      const previous=letters.filter(letter=>letter.classList.contains("is-outlined"));
+      const available=letters.filter(letter=>!previous.includes(letter));
+      // Choose a small, changing set rather than outlining entire words or lines.
+      const count=Math.min(3,Math.max(1,Math.round(letters.length*.18)),available.length);
+      previous.forEach(letter=>letter.classList.remove("is-outlined"));
+      for(let i=0;i<count;i++){
+        const index=Math.floor(Math.random()*available.length);
+        const [letter]=available.splice(index,1);
+        letter.classList.add("is-outlined");
+      }
+    }
+  }
+  // The copy remains fully readable for several seconds; motion is limited to the transitions.
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const clear = {opacity:1,transform:"translate(0,0) scale(1)",filter:"blur(0px)",clipPath:"inset(0 0 0 0)"};
+  // Each card has a genuinely distinct choreography. In the first four, geometry rather than opacity is the reveal.
+  const effects = [
+    {name:"horizontal wipe",unit:"phrase",duration:1150,stagger:0,lineDelay:200,
+      enter:i=>({clipPath:i?"inset(0 0 0 100%)":"inset(0 100% 0 0)"}),
+      exit:i=>({clipPath:i?"inset(0 100% 0 0)":"inset(0 0 0 100%)"})},
+    {name:"vertical roll",unit:"word",duration:820,stagger:190,lineDelay:180,
+      enter:i=>({transform:i?"translateY(-115%)":"translateY(115%)"}),
+      exit:i=>({transform:i?"translateY(115%)":"translateY(-115%)"})},
+    {name:"letter cascade",unit:"letter",duration:580,stagger:42,lineDelay:180,
+      enter:(i,j)=>({transform:"translateY("+(j%2===0?"100%":"-100%")+")",opacity:0}),
+      exit:i=>({transform:"translateY(-115%)"})},
+    {name:"centre expansion",unit:"phrase",duration:1000,stagger:0,lineDelay:145,
+      enter:i=>({transform:"scaleX(.035) scaleY(.84)",clipPath:"inset(0 0 0 0)"}),
+      middle:{transform:"scaleX(1.035) scaleY(1)",offset:.78},
+      exit:i=>({transform:"scaleX(.025) scaleY(.84)"})},
+    {name:"cinematic focus",unit:"phrase",duration:1300,stagger:0,lineDelay:220,
+      enter:i=>({opacity:.28,filter:"blur(13px)",transform:"scale(1.13)"}),
+      exit:i=>({opacity:.12,filter:"blur(12px)",transform:"scale(.91)"})}
+  ];
+  function setUnits(line,text,mode) {
+    const phrase=document.createElement("span");
+    phrase.className="ao-banner-phrase";
+    if(mode==="phrase"){
+      phrase.textContent=text;
+      line.replaceChildren(phrase);
+      return [phrase];
+    }
+    const words=text.split(/\s+/);
+    const units=[];
+    for(let k=0;k<words.length;k++){
+      if(k)phrase.append(document.createTextNode(" "));
+      const word=document.createElement("span");
+      word.className="ao-banner-word";
+      if(mode==="letter"){
+        for(const char of Array.from(words[k])){
+          const item=document.createElement("span");
+          item.className="ao-banner-char";
+          item.textContent=char;
+          word.append(item);units.push(item);
+        }
+      }else{
+        word.textContent=words[k];units.push(word);
+      }
+      phrase.append(word);
+    }
+    line.replaceChildren(phrase);
+    return units;
+  }
+  async function replaceLine(line,text,index,effect) {
+    await wait(index*effect.lineDelay);
+    const outgoing=line.animate([clear,{...clear,...effect.exit(index)}],
+      {duration:390,easing:"ease-in-out",fill:"forwards"});
+    await outgoing.finished;
+    const units=setUnits(line,text,effect.unit);
+    outgoing.cancel();
+    const entries=units.map((unit,j)=>{
+      const start={...clear,...effect.enter(index,j)};
+      const frames=effect.middle?[start,{...clear,...effect.middle},clear]:[start,clear];
+      return unit.animate(frames,{duration:effect.duration,delay:j*effect.stagger,
+        easing:"cubic-bezier(.22,.7,.24,1)",fill:"both"});
+    });
+    await Promise.all(entries.map(animation=>animation.finished));
+    // Restore the inline headline for the reading period and its individual-letter outline accents.
+    if(reduced.matches)line.textContent=text;
+    else settleLine(line,text);
+    entries.forEach(animation=>animation.cancel());
+  }
+  async function replaceCaption(element,text,delay,offset) {
+    await wait(delay);
+    const outgoing=element.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY("+(-offset)+"px)"}],
+      {duration:270,easing:"ease-in",fill:"forwards"});
+    await outgoing.finished;
+    element.textContent=text;
+    outgoing.cancel();
+    const incoming=element.animate([{opacity:0,transform:"translateY("+offset+"px)"},{opacity:1,transform:"translateY(0)"}],
+      {duration:650,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+    await incoming.finished;
+    incoming.cancel();
+  }
+  async function advance() {
+    if(reduced.matches || document.hidden) {setTimeout(advance,1000);return;}
+    inkActive=false;
+    current=(current+1)%banners.length;
+    const next=banners[current],headline=next[1].split("<br>");
+    const effect=effects[(current-1+effects.length)%effects.length];
+    document.getElementById("ao-banner-title").setAttribute("data-ao-effect",effect.name);
+    await Promise.all([
+      replaceCaption(label,next[0],0,5),
+      replaceLine(lines[0],headline[0],0,effect),
+      replaceLine(lines[1],headline[1],1,effect),
+      replaceCaption(description,next[2],320,7)
+    ]);
+    inkActive=true;
+    shiftInk();
+    setTimeout(advance,4600);
+  }
+  if(!reduced.matches){
+    lines.forEach(line=>settleLine(line,line.textContent.trim()));
+    shiftInk();
+    setInterval(shiftInk,1350);
+    if(typeof lines[0].animate==="function")setTimeout(advance,5300);
+  }
 })();
 </script>
 
-  <div class="ao-ticker ao-ticker-bottom">
-    <div class="ao-ticker-track">
-      <span>ORIGINAL MUSIC • INDEPENDENT RELEASES • MUSIC LICENSING • CREATIVE SOUND • DIGITAL STREAMING • SOUTH AFRICA · WORLDWIDE •</span>
-      <span aria-hidden="true">ORIGINAL MUSIC • INDEPENDENT RELEASES • MUSIC LICENSING • CREATIVE SOUND • DIGITAL STREAMING • SOUTH AFRICA · WORLDWIDE •</span>
-    </div>
-  </div>
+
 
 </div>
+</div>
 
+<main>
   <section id="music">
 
-    <div class="section-title">
-      FEATURED RELEASES
+    <div class="release-heading">
+      <div class="section-title">FEATURED RELEASES <span class="genre-arrow" aria-hidden="true"></span></div>
+      <div class="release-genre">
+        <label for="release-genre">Choose a genre</label>
+        <select id="release-genre">
+          <option value="all" selected>All Genres</option>
+          <option value="lo-fi">Lo-Fi</option>
+          <option value="house" disabled>House — Coming Soon</option>
+          <option value="ama-house" disabled>Ama-House — Coming Soon</option>
+          <option value="amapiano" disabled>Amapiano — Coming Soon</option>
+        </select>
+      </div>
     </div>
 
     <div class="releases">
 
-      <article class="release">
-
-        <a class="artwork"
-           href="https://www.youtube.com/watch?v=tTR-CbgktZw">
-
-          <img
-            src="./NEON%20SUNSET%20-%20Thumbnail%20C.png"
-            alt="NEON SUNSET official artwork">
+      <article class="release video-release" id="featured-videos">
+        <h3 class="release-channel">Videos<span class="release-channel-genre">All Genres</span></h3>
+        <a class="artwork video-billboard"
+           id="video-artwork"
+           href="https://www.youtube.com/watch?v=tTR-CbgktZw" target="_blank" rel="noopener noreferrer">
+          <img class="is-current" src="./neon-sunset-a.webp?v=2" alt="NEON SUNSET official artwork">
+          <img class="billboard-next" alt="" aria-hidden="true">
         </a>
 
         <div class="release-content">
-
-          <div class="category">
-            ONE-HOUR COLLECTION
+          <div class="video-category-row">
+            <div class="category one-hour-label">ONE-HOUR COLLECTION</div>
+            <button class="video-browse" type="button" id="video-browse" aria-label="Browse next one-hour collection">
+              BROWSE <span aria-hidden="true">›</span>
+            </button>
           </div>
 
-          <h2>NEON SUNSET</h2>
-
-          <p>
-            A journey through soulful lo-fi,
-            laid-back rhythms and atmospheric soundscapes.
-          </p>
-
-          <a class="button"
-             href="https://www.youtube.com/watch?v=tTR-CbgktZw">
-            WATCH ON YOUTUBE
-          </a>
-<div style="margin-top:12px;">
-  <a class="button"
-     href="https://www.youtube.com/@audiaoptima?sub_confirmation=1"
-     target="_blank" rel="noopener noreferrer">
-    SUBSCRIBE TO MY CHANNEL
-  </a>
-</div>
+          <div id="video-details">
+            <div class="video-title-row">
+              <h2 id="video-title">NEON SUNSET</h2>
+              <a id="video-watch" href="https://www.youtube.com/watch?v=tTR-CbgktZw" target="_blank" rel="noopener noreferrer"><span class="video-play-icon" aria-hidden="true"></span>WATCH</a>
+            </div>
+            <p id="video-description">A journey through soulful lo-fi, laid-back rhythms and atmospheric soundscapes.</p>
+          </div>
+          <div class="video-coming ao-ticker" id="video-coming">
+            <div class="ao-ticker-track">
+              <div class="ao-ticker-group"><span>More content coming soon. Please keep checking the website.</span></div>
+            </div>
+          </div>
+        </div>
+        <a class="artwork video-billboard" id="single-artwork"
+           href="https://www.youtube.com/watch?v=LZfvbt3yz5o" target="_blank" rel="noopener noreferrer">
+          <img class="is-current" src="./single-afterlight.webp" alt="Afterlight official artwork">
+          <img class="billboard-next" alt="" aria-hidden="true">
+        </a>
+        <div class="release-content single-content">
+          <div class="video-category-row">
+            <div class="category one-hour-label">SINGLES COLLECTION</div>
+            <button class="video-browse" type="button" id="single-browse" aria-label="Browse next single">
+              BROWSE <span aria-hidden="true">›</span>
+            </button>
+          </div>
+          <div id="single-details">
+            <div class="video-title-row">
+              <h2 id="single-title">Afterlight</h2>
+              <a id="single-watch" href="https://www.youtube.com/watch?v=LZfvbt3yz5o" target="_blank" rel="noopener noreferrer"><span class="video-play-icon" aria-hidden="true"></span>WATCH</a>
+            </div>
+            <p id="single-description">A mellow soundtrack for the quiet moments after a long day.</p>
+          </div>
+          <div class="video-subscribe">
+            <span class="subscribe-pointer" aria-hidden="true">☞</span>
+            <a class="subscribe-button" href="https://www.youtube.com/@audiaoptima?sub_confirmation=1"
+               target="_blank" rel="noopener noreferrer"><span class="subscribe-youtube" aria-hidden="true"></span><span class="subscribe-copy">SUBSCRIBE TO OUR CHANNEL<small>FOR FREE UPDATES</small></span></a>
+          </div>
         </div>
       </article>
 
-      <article class="release">
-
-        <a class="artwork"
-           href="https://soundcloud.com/audia-optima/wilderness-within">
-
-          <img
-            src="./wilderness-within-banner.png"
-            alt="Wilderness Within official artwork">
-        </a>
-
-        <div class="release-content">
-
-          <div class="category">
-            INDIVIDUAL RELEASE
+      <article class="release track-release" id="featured-tracks">
+        <h3 class="release-channel">Tracks<span class="release-channel-genre">All Genres</span></h3>
+        <div class="artwork video-billboard track-billboard" id="track-artwork" aria-label="Release artwork">
+          <img class="is-current" src="./track-afternoon-is-mine.webp" alt="Afternoon Is Mine official artwork">
+          <img class="billboard-next" alt="" aria-hidden="true">
+        </div>
+        <div class="release-content track-content">
+          <div class="video-category-row">
+            <div class="category one-hour-label">INDEPENDENT RELEASES</div>
+            <button class="video-browse" id="track-browse" type="button" aria-label="Browse next independent release">BROWSE <span aria-hidden="true">›</span></button>
           </div>
-
-          <h2>Wilderness Within</h2>
-
-          <p>
-            A soulful escape into organic textures,
-            mellow grooves and atmospheric lo-fi.
-          </p>
-
-        <div style="margin:20px 0;">
-  <div style="font-size:10px;letter-spacing:2px;color:#aaa;margin-bottom:10px;">
-    LISTEN TO PREVIEW · 30 SEC
-  </div>
-
-  <audio controls preload="none"
-    aria-label="Wilderness Within audio preview"
-    style="width:100%;height:40px;color-scheme:dark;">
-    <source src="./wilderness-within-preview.mp3"
-      type="audio/mpeg">
-  </audio>
-</div>
-
-<a class="button"
-  href="https://soundcloud.com/audia-optima/wilderness-within"
-  target="_blank" rel="noopener noreferrer">
-  LISTEN TO FULL TRACK
-</a>
-<div style="margin-top:20px;">
-  <div style="font-size:10px;letter-spacing:2px;color:#aaa;margin-bottom:8px;">
-    AVAILABLE FOR LICENSING
-  </div>
-
-  <div style="font-size:12px;color:#bbb;margin-bottom:12px;">
-    Social Media · Paid Marketing · Offline &amp; Events
-  </div>
-
-  <a class="button"
-     href="https://elevenlabs.io/app/music/explore/creator/m40jkfA1AsBjYwQVJ2LN?selectedSongId=OmL9zrKMVS7cTDJH0fWD"
-     target="_blank" rel="noopener noreferrer">
-    GET THIS TRACK
-  </a>
-
-  <div style="font-size:10px;color:#999;margin-top:8px;">
-    Licensing and pricing via ElevenLabs Marketplace. Account required.
-  </div>
-</div>
+          <div class="track-details">
+            <h2 id="track-title">Afternoon Is Mine</h2>
+            <p id="track-description">Unhurried grooves and dreamy textures for an afternoon of your own.</p>
+          </div>
+          <div class="track-preview" id="track-preview">
+            <div class="track-label">LISTEN TO PREVIEW · 30 SEC</div>
+            <audio controls preload="metadata" id="track-audio" aria-label="Afternoon Is Mine audio preview" src="./afternoon-is-mine-preview.mp3"></audio>
+            <p class="track-unavailable" id="track-preview-status" hidden>Preview not yet available.</p>
+          </div>
+          <div class="track-section" id="track-streaming">
+            <h4>LISTEN TO FULL TRACK</h4>
+            <div class="track-platforms" id="track-platforms">
+              <a class="track-platform" href="https://soundcloud.com/audia-optima/afternoon-is-mine" target="_blank" rel="noopener noreferrer">SoundCloud<span aria-hidden="true">↗</span></a>
+              <a class="track-platform" href="https://distrokid.com/hyperfollow/audiaoptima/afternoon-is-mine" target="_blank" rel="noopener noreferrer">HyperFollow<span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="track-unavailable" id="track-stream-status" hidden></p>
+            <p class="track-availability-note" id="track-availability-note"><strong aria-hidden="true">*</strong> Tracks may not yet be available to stream when first published here. Availability varies by platform and region.</p>
+          </div>
+          <div class="track-section" id="track-licensing">
+            <h4>LICENSE THIS TRACK</h4>
+            <div class="track-license-info" id="track-license-info">Social Media · Paid Marketing · Offline &amp; Events</div>
+            <a class="track-platform" id="track-license-link" href="https://elevenlabs.io/app/music/explore/creator/m40jkfA1AsBjYwQVJ2LN?selectedSongId=ClyRSxOUDdmJ1bS6Gzp8" target="_blank" rel="noopener noreferrer">ElevenLabs Marketplace<span aria-hidden="true">↗</span></a>
+            <p class="track-unavailable" id="track-license-status" hidden>Licensing link not yet confirmed.</p>
+            <p class="track-note" id="track-license-note"><strong aria-hidden="true">*</strong> Sign in to ElevenLabs to explore usage licences and pricing.</p>
+          </div>
         </div>
       </article>
 
     </div>
+
+    <article class="release track-release album-release" id="featured-album" aria-labelledby="album-title">
+      <h3 class="release-channel">Albums<span class="release-channel-genre">All Genres</span></h3>
+      <div class="album-body">
+        <img class="album-cover" id="album-cover" src="./track-neon-sunset.webp" alt="NEON SUNSET album artwork">
+        <div class="album-details">
+          <div class="album-title-row">
+            <h2 id="album-title">NEON SUNSET (Album)</h2>
+            <button class="video-browse" id="album-browse" type="button" aria-label="Browse next album" title="Browse next album">BROWSE <span aria-hidden="true">›</span></button>
+          </div>
+          <p id="album-description">Five original lo-fi compositions blending soulful melodies, mellow grooves, vintage textures and atmospheric soundscapes. 5 tracks · 27 minutes.</p>
+          <div class="track-section">
+            <h4>LISTEN TO FULL ALBUM</h4>
+            <div class="track-platforms" id="album-platforms"></div>
+            <p class="track-unavailable">Listen on SoundCloud or explore Spotify, Apple Music, YouTube Music and other services via HyperFollow.</p>
+            <p class="track-availability-note"><strong aria-hidden="true">*</strong> Tracks may not yet be available to stream when first published here. Availability varies by platform and region.</p>
+          </div>
+        </div>
+      </div>
+      <div class="video-coming album-coming ao-ticker" id="album-coming">
+        <div class="ao-ticker-track">
+          <div class="ao-ticker-group"><span>More content coming soon. Please keep checking the website.</span></div>
+        </div>
+      </div>
+    </article>
+
   </section>
 
   <section class="about" id="about">
 
     <div class="section-title">
-      THE SOUND OF AUDIA OPTIMA
+      OUR SOUND
     </div>
 
     <p>
@@ -912,45 +1765,43 @@ header .brand img {
       catalogue of music for listeners and creators
       around the world.
     </p>
-
-   <div class="ao-ticker" style="position:relative; width:100%; margin:24px auto 0; overflow:hidden;">
-  <div class="ao-ticker-track">
-    <span>LO-FI · NEO-SOUL · HOUSE · AMAPIANO · AFRO HOUSE · CHILLOUT · ELECTRONIC · R&amp;B · INSTRUMENTAL · </span>
-    <span aria-hidden="true">LO-FI · NEO-SOUL · HOUSE · AMAPIANO · AFRO HOUSE · CHILLOUT · ELECTRONIC · R&amp;B · INSTRUMENTAL · </span>
-  </div>
-</div>
+    <p class="our-sound-details">
+      Combining creative direction with digital production and AI-enabled tools,
+      we develop music and visual experiences for a global audience.
+      Explore our catalogue, listen on your preferred streaming platform,
+      or discover licensing options for eligible tracks through our marketplace links.
+    </p>
 
   </section>
 
-  <section id="connect" style="padding:24px 20px 36px;">
+  <section id="connect">
 
-    <div class="section-title"
-     style="text-align:center; margin-bottom:24px;">
+    <div class="section-title">
   CONNECT WITH US
 </div>
 
     <div class="socials">
 
-     <a class="button" href="https://www.youtube.com/@audiaoptima">
+     <a class="button" href="https://www.youtube.com/@audiaoptima" target="_blank" rel="noopener noreferrer">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6z"/>
   </svg>
   YOUTUBE
 </a>
 
-<a class="button" href="https://soundcloud.com/audia-optima">
+<a class="button" href="https://soundcloud.com/audia-optima" target="_blank" rel="noopener noreferrer">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M0 13h1v4H0zm2-2h1v7H2zm2-1h1v8H4zm2-2h1v10H6zm2 1h1v9H8zm2-3h1v12h-1zm2 0a6 6 0 0 1 9 5.2A3.5 3.5 0 0 1 20.5 18H12z"/>
   </svg>
   SOUNDCLOUD
 </a>
-<a class="button" href="https://elevenlabs.io/app/music/explore/creator/m40jkfA1AsBjYwQVJ2LN">
+<a class="button" href="https://elevenlabs.io/app/music/explore/creator/m40jkfA1AsBjYwQVJ2LN" target="_blank" rel="noopener noreferrer">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M7 3h4v18H7zM14 3h4v18h-4z"/>
   </svg>
   ELEVENLABS
 </a>
-<a class="button" href="https://www.instagram.com/audiaoptima/">
+<a class="button" href="https://www.instagram.com/audiaoptima/" target="_blank" rel="noopener noreferrer">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <rect x="2" y="2" width="20" height="20" rx="6" style="fill:none;stroke:currentColor;stroke-width:2"/>
     <circle cx="12" cy="12" r="4.5" style="fill:none;stroke:currentColor;stroke-width:2"/>
@@ -959,14 +1810,14 @@ header .brand img {
   INSTAGRAM
 </a>
 
-<a class="button" href="https://www.facebook.com/audiaoptima">
+<a class="button" href="https://www.facebook.com/audiaoptima" target="_blank" rel="noopener noreferrer">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M14 24V13h3.7l.6-4H14V6.5c0-1.2.3-2 2.1-2H18V.9C17.6.8 16.3.7 14.7.7 11.3.7 9 2.8 9 6.6V9H5.5v4H9v11z"/>
   </svg>
   FACEBOOK
 </a>
 
-<a class="button" href="https://whatsapp.com/channel/0029VbEEDYk1SWsvVpEYRQ2Q">
+<a class="button" href="https://whatsapp.com/channel/0029VbEEDYk1SWsvVpEYRQ2Q" target="_blank" rel="noopener noreferrer">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 1a11 11 0 0 0-9.5 16.5L1 23l5.7-1.5A11 11 0 1 0 12 1zm0 2a9 9 0 1 1-4.6 16.7l-.4-.2-3.2.8.9-3.1-.3-.5A9 9 0 0 1 12 3z"/>
     <path d="M8 6.5c-.5 0-1 .3-1.3.8-.8 1.2-.5 3 .5 4.6 1.6 2.5 4.2 4.6 7 5.2 1.4.3 2.8-.5 3.1-1.7.1-.4.1-.7-.3-.9l-2.4-1.2c-.4-.2-.7-.1-.9.2l-1 1.1c-1.9-.8-3.3-2.2-4.1-4l.9-1c.2-.3.2-.5.1-.8L8.7 7c-.2-.4-.4-.5-.7-.5z"/>
@@ -978,14 +1829,11 @@ header .brand img {
   </section>
 
 </main>
+</div>
 
-<footer style="position:relative; isolation:isolate; overflow:hidden;">
-  <div class="ao-landscapes" aria-hidden="true">
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
+<footer class="ao-closing">
+  <div class="sound-montage" aria-hidden="true">
+    <canvas id="ao-footer-motion" data-phase="34"></canvas>
   </div>
 
   <img class="footer-logo"
@@ -994,47 +1842,164 @@ header .brand img {
 
   <div>
     &copy; 2026 AUDIA OPTIMA (PTY) LTD.<br>
-    SOUTH AFRICA · WORLDWIDE<br>
+    2022/843727/07 · SOUTH AFRICA · WORLDWIDE<br>
 <a href="mailto:audiaoptima@icloud.com"
    style="color:inherit; font:inherit; letter-spacing:inherit; text-decoration:none;">
   audiaoptima@icloud.com
 </a>
   </div>
-
+  <button class="footer-legal" id="legal-open" type="button" aria-haspopup="dialog" aria-controls="legal-dialog">TERMS &amp; PRIVACY</button>
 </footer>
+
+<dialog class="legal-dialog" id="legal-dialog" aria-labelledby="legal-title">
+  <div class="legal-header">
+    <h2 id="legal-title">Terms &amp; Privacy</h2>
+    <button type="button" id="legal-close" aria-label="Close terms and privacy">×</button>
+  </div>
+  <div class="legal-body">
+    <h3>About Audia Optima</h3>
+    <p>Audia Optima (Pty) Ltd is an independent South African music production and publishing company (registration number 2022/843727/07). We combine creative direction, digital production and AI-enabled tools to create music and visual experiences. This website provides music discovery, previews and links to streaming and licensing platforms.</p>
+    <h3>Listening, streaming and licensing</h3>
+    <p>Our website does not operate a checkout, collect payments or issue licences directly. Full-length releases and licensing options are available through the linked platforms where offered. Their applicable terms, prices, account requirements and regional availability govern those services. Please obtain the appropriate licence for your intended use. Listening to a track or its preview does not itself grant permission for commercial use, redistribution, synchronisation or public performance.</p>
+    <h3>Content and intellectual property</h3>
+    <p>Music, artwork, videos and branding are subject to applicable intellectual property rights and licence terms. Any third-party names and marks belong to their respective owners. Please obtain any necessary permissions before reproducing, distributing or commercially using content, except where permitted by law. Rights enquiries may be directed to our business email below.</p>
+    <h3>Website availability</h3>
+    <p>We aim to provide accurate information and working links. Release availability and third-party services may change, and access may occasionally be interrupted. Nothing in this notice excludes any rights or remedies that cannot lawfully be excluded.</p>
+    <h3>Privacy and cookies</h3>
+    <p>You can browse the catalogue without creating an Audia Optima account or providing payment details. If you contact us, we receive the information you voluntarily share, such as your name, email address and message, to respond to enquiries, manage business correspondence and meet applicable legal obligations. We rely on the applicable lawful grounds for those purposes and retain information only for as long as reasonably necessary for them or as required by law.</p>
+    <p>GitHub Pages and Cloudflare provide hosting, delivery and security services. They may process technical information, including IP addresses and request data, and may use essential security or service cookies. Our website code does not install advertising or analytics trackers. These services may process information outside South Africa; their privacy information is available in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub privacy statement</a> and <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare privacy policy</a>.</p>
+    <p>When you visit a linked streaming, licensing or social platform, its own privacy policies and terms apply. We may receive release and engagement information from our distribution partners. We do not collect payment credentials on this website.</p>
+    <h3>Contact, privacy and access to information</h3>
+    <p>For website enquiries, rights concerns, or requests concerning access to records and personal information, contact Audia Optima (Pty) Ltd at <a href="mailto:audiaoptima@icloud.com">audiaoptima@icloud.com</a>. Subject to applicable law, you may request access to, correction or deletion of personal information, or object to its processing. You may also lodge a complaint with the <a href="https://inforegulator.org.za/complaints/" target="_blank" rel="noopener noreferrer">Information Regulator of South Africa</a>. Further guidance on access to information is available from the <a href="https://inforegulator.org.za/paia/" target="_blank" rel="noopener noreferrer">Regulator's PAIA resources</a>.</p>
+    <p class="legal-date">Last updated: 27 December 2026</p>
+  </div>
+</dialog>
+<script>
+(() => {
+  const dialog=document.getElementById('legal-dialog');
+  document.getElementById('legal-open').addEventListener('click',()=>dialog.showModal());
+  document.getElementById('legal-close').addEventListener('click',()=>dialog.close());
+})();
+</script>
 
 <script>
 (() => {
-  const container = document.querySelector('.ao-landscapes');
-
-  if (!container || window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches) return;
-
-  const video = document.createElement('video');
-
-  video.src = './ao-header-cinematic.mp4';
-  video.autoplay = true;
-  video.muted = true;
-  video.defaultMuted = true;
-  video.loop = true;
-  video.playsInline = true;
-  video.preload = 'auto';
-
-  video.setAttribute('aria-hidden', 'true');
-
-  container.appendChild(video);
-
-  video.addEventListener('playing', () => {
-    container.classList.add('video-ready');
-    video.classList.add('active');
-  });
-
-  video.play().catch(() => {
-    video.remove();
-    container.classList.remove('video-ready');
+  const slides = Array.from(document.querySelectorAll('.world-slide'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (slides.length < 2 || reduced.matches) return;
+  let active = 0;
+  let timer;
+  const fade = 2500;
+  const hold = slide => Number(slide.dataset.hold) || 7500;
+  const prepare = slide => {
+    slide.style.setProperty('--shot-duration', (hold(slide) + fade) + 'ms');
+    slide.style.setProperty('--shot-fade', fade + 'ms');
+  };
+  slides.forEach(prepare);
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(advance, hold(slides[active]));
+  }
+  function advance() {
+    if (document.hidden || reduced.matches) {
+      schedule();
+      return;
+    }
+    const previous = slides[active];
+    active = (active + 1) % slides.length;
+    const next = slides[active];
+    previous.classList.add('is-outgoing');
+    previous.classList.remove('is-current');
+    next.classList.add('is-current');
+    setTimeout(() => previous.classList.remove('is-outgoing'), fade);
+    schedule();
+  }
+  schedule();
+})();
+</script>
+<script>
+(() => {
+  const field = document.querySelector('.ao-sound-field');
+  const music = document.getElementById('music');
+  const opening = document.querySelector('.ao-opening');
+  function sizeField() {
+    const cards = music.querySelector('.releases');
+    const end = cards.getBoundingClientRect().top - field.getBoundingClientRect().top;
+    field.style.setProperty('--ao-field-height', Math.ceil(end + 90) + 'px');
+  }
+  sizeField();
+  const observer = new ResizeObserver(sizeField);
+  observer.observe(opening);
+  observer.observe(music);
+})();
+</script>
+<script src="./ao-sound-motion.js"></script>
+<script src="./ao-ticker.js"></script>
+<script src="./ao-release-rotation.js?v=2"></script>
+<script>
+(() => {
+  const select = document.getElementById('release-genre');
+  const listeners = [];
+  const available = new Set();
+  window.aoReleaseGenre = {
+    register(releases, listener) {
+      releases.forEach(release => available.add(release.genre));
+      for (const option of select.options) {
+        if (available.has(option.value) && option.disabled) {
+          option.disabled = false;
+          option.textContent = option.textContent.replace(/ — Coming Soon$/, '');
+        }
+      }
+      listeners.push(listener);
+    }
+  };
+  select.addEventListener('change', () => {
+    if (select.selectedOptions[0]?.disabled) return;
+    const genreLabel = select.selectedOptions[0].textContent;
+    document.querySelectorAll('.release-channel-genre').forEach(label => { label.textContent = genreLabel; });
+    listeners.forEach(listener => listener(select.value));
   });
 })();
 </script>
+<script>
+(() => {
+  // Reserve the longest natural wrapping height of each text slot at the current width.
+  // Measuring all catalogue entries before rotation avoids first-time height jumps.
+  window.aoReserveReleaseText = (element, values) => {
+    let previousWidth=0, previousFont='';
+    function measure(force=false) {
+      const width=element.getBoundingClientRect().width;
+      if (!width) return;
+      const c=getComputedStyle(element);
+      const fingerprint=[c.fontFamily,c.fontSize,c.fontWeight,c.lineHeight,c.letterSpacing].join('|');
+      if(!force && Math.abs(width-previousWidth)<.5 && fingerprint===previousFont) return;
+      previousWidth=width;previousFont=fingerprint;
+      const probe=document.createElement('div');
+      Object.assign(probe.style,{
+        position:'absolute',visibility:'hidden',pointerEvents:'none',left:'0',top:'0',
+        width:width+'px',height:'auto',minHeight:'0',margin:'0',padding:'0',border:'0',
+        fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,fontStyle:c.fontStyle,
+        lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,whiteSpace:c.whiteSpace,
+        overflowWrap:c.overflowWrap,wordBreak:c.wordBreak,textTransform:c.textTransform
+      });
+      element.parentElement.append(probe);
+      let maximum=0;
+      for(const value of values){
+        probe.textContent=value;
+        maximum=Math.max(maximum,probe.getBoundingClientRect().height);
+      }
+      probe.remove();
+      element.style.minHeight=Math.ceil(maximum)+'px';
+    }
+    measure(true);
+    new ResizeObserver(()=>measure()).observe(element);
+    document.fonts?.ready.then(()=>measure(true));
+  };
+})();
+</script>
+<script src="./ao-video-billboard.js?v=15"></script>
+<script src="./ao-track-billboard.js?v=32"></script>
+
+
 </body>
 </html>
